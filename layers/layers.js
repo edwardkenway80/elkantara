@@ -13,7 +13,7 @@ var wms_layers = [];
         });
 var jsonSource_Batie_1 = new ol.source.Vector({attributions: ' '});
 cluster_Batie_1 = new ol.source.Cluster({
-  distance: 30,
+  distance: window.matchMedia('(pointer: coarse)').matches ? 42 : 30,
   source: jsonSource_Batie_1
 });
 var lyr_Batie_1 = new ol.layer.Vector({
