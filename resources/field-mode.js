@@ -7,11 +7,22 @@ var statuses=new Map(),chunkFeatures=new Map(),pendingChunks=new Set(),wantedChu
 var manifest=null,totalDone=null,totalCount=6540,loadTimer=null;
 var toolbar=document.createElement('section');toolbar.className='field-toolbar';toolbar.innerHTML=
 '<button class="field-btn primary" id="field-locate">⌖ تحديد موقعي</button>'+
+'<button class="field-btn secondary" id="field-layout">العرض: تلقائي</button>'+
 '<div class="field-status" id="field-progress">جارٍ تحميل نطاق الخريطة…</div>'+
 '<button class="field-btn secondary" id="field-account">تسجيل الدخول</button>';
 document.body.appendChild(toolbar);
 var panel=document.createElement('section');panel.className='field-panel';panel.hidden=true;panel.id='field-panel';document.body.appendChild(panel);
 function el(id){return document.getElementById(id)}
+var layoutModes=['auto','mobile','desktop'],layoutModeIndex=0;
+function applyLayoutMode(){
+ var mode=layoutModes[layoutModeIndex];
+ document.body.classList.remove('force-mobile-layout','force-desktop-layout');
+ if(mode==='mobile')document.body.classList.add('force-mobile-layout');
+ if(mode==='desktop')document.body.classList.add('force-desktop-layout');
+ el('field-layout').textContent='العرض: '+(mode==='auto'?'تلقائي':mode==='mobile'?'هاتف':'حاسوب');
+ setTimeout(function(){map.updateSize();scheduleViewport()},80);
+}
+el('field-layout').onclick=function(){layoutModeIndex=(layoutModeIndex+1)%layoutModes.length;applyLayoutMode()};
 function show(html){panel.innerHTML=html;panel.hidden=false}
 function close(){panel.hidden=true}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
