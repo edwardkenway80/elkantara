@@ -105,7 +105,7 @@ function setStatus(feature,installed){
  var payload={building_key:key,id_batie:p.ID_Batie==null?null:String(p.ID_Batie),id_quartie:p.ID_Quartie==null?null:String(p.ID_Quartie),id_rue:p.ID_Rue==null?null:String(p.ID_Rue),installed:installed,installed_at:installed?new Date().toISOString():null,installed_by:session.user.id};
  sb.from('building_installations').upsert(payload,{onConflict:'building_key'}).select().single().then(function(r){
   if(r.error){notify('لم يتم الحفظ: '+r.error.message);return}
-  statuses.set(key,r.data);applyStatus();showBuilding(selected);applyStatus([key]);loadOverallCount();
+  statuses.set(key,r.data);showBuilding(selected);applyStatus([key]);loadOverallCount();
   notify(installed?'تم تسجيل تركيب لوحة المدخل':'تم إلغاء حالة التركيب');
  });
 }
@@ -148,11 +148,24 @@ map.on('singleclick',function(evt){
  });
  if(found)showBuilding(found);
 });
-var originalStyle=style_Batie_1;
+var pointStyles={
+ pending:new ol.style.Style({image:new ol.style.Circle({radius:4,fill:new ol.style.Fill({color:'#d94841'}),stroke:new ol.style.Stroke({color:'#fff',width:1})})}),
+ installed:new ol.style.Style({image:new ol.style.Circle({radius:5,fill:new ol.style.Fill({color:'#087f5b'}),stroke:new ol.style.Stroke({color:'#fff',width:1})})})
+};
+var clusterStyleCache=new Map();
 style_Batie_1=function(feature,resolution){
- var members=feature.get('features')||[feature];
- if(members.length===1){var s=statuses.get(getKey(members[0]));if(s&&s.installed)return [new ol.style.Style({image:new ol.style.Circle({radius:7,fill:new ol.style.Fill({color:'#087f5b'}),stroke:new ol.style.Stroke({color:'#fff',width:2})}),text:new ol.style.Text({text:String(getId(members[0])),font:'bold 12px sans-serif',offsetY:-15,fill:new ol.style.Fill({color:'#063'})})})]}
- return originalStyle(feature,resolution);
+ var members=feature.get('features')||[feature],count=members.length;
+ if(count>1){
+  var bucket=Math.min(100,Math.ceil(count/5)*5),cached=clusterStyleCache.get(bucket);
+  if(cached)return cached;
+  var radius=7+Math.min(8,Math.log(count)*2);
+  cached=new ol.style.Style({image:new ol.style.Circle({radius:radius,fill:new ol.style.Fill({color:'rgba(24,75,110,.82)'}),stroke:new ol.style.Stroke({color:'#fff',width:1.5})}),text:new ol.style.Text({text:String(count),font:'bold 11px sans-serif',fill:new ol.style.Fill({color:'#fff'})})});
+  clusterStyleCache.set(bucket,cached);return cached;
+ }
+ var f=members[0],done=!!(statuses.get(getKey(f))&&statuses.get(getKey(f)).installed);
+ if(resolution>0.65)return pointStyles[done?'installed':'pending'];
+ var key=getKey(f),label=getId(f);
+ return new ol.style.Style({image:new ol.style.Circle({radius:done?6:5,fill:new ol.style.Fill({color:done?'#087f5b':'#d94841'}),stroke:new ol.style.Stroke({color:'#fff',width:1})}),text:new ol.style.Text({text:label,font:'bold 10px sans-serif',offsetY:-12,fill:new ol.style.Fill({color:'#14202b'}),stroke:new ol.style.Stroke({color:'#fff',width:2})})});
 };
 lyr_Batie_1.setStyle(style_Batie_1);map.on('moveend',scheduleViewport);map.on('change:size',scheduleViewport);
 el('field-locate').onclick=function(){
