@@ -146,7 +146,7 @@ style_Batie_1=function(feature,resolution){
  if(members.length===1){var s=statuses.get(getKey(members[0]));if(s&&s.installed)return [new ol.style.Style({image:new ol.style.Circle({radius:7,fill:new ol.style.Fill({color:'#087f5b'}),stroke:new ol.style.Stroke({color:'#fff',width:2})}),text:new ol.style.Text({text:String(getId(members[0])),font:'bold 12px sans-serif',offsetY:-15,fill:new ol.style.Fill({color:'#063'})})})]}
  return originalStyle(feature,resolution);
 };
-lyr_Batie_1.setStyle(style_Batie_1);map.on('moveend',scheduleViewport);
+lyr_Batie_1.setStyle(style_Batie_1);map.on('moveend',scheduleViewport);map.on('change:size',scheduleViewport);
 el('field-locate').onclick=function(){
  if(!navigator.geolocation){notify('المتصفح لا يدعم تحديد الموقع');return}
  navigator.geolocation.getCurrentPosition(function(pos){
