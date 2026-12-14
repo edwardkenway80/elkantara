@@ -58,7 +58,7 @@ function removeChunk(id){
 }
 function processChunkQueue(){
  while(activeChunkLoads<maxChunkLoads&&chunkQueue.length){
-  var chunk=chunkQueue.shift();
+  let chunk=chunkQueue.shift();
   if(!wantedChunks.has(chunk.id)){pendingChunks.delete(chunk.id);continue}
   activeChunkLoads++;
   fetch(chunk.path).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(data){
