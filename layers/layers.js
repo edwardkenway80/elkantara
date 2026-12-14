@@ -11,13 +11,7 @@ var wms_layers = [];
                 url: 'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}'
             })
         });
-var format_Batie_1 = new ol.format.GeoJSON();
-var features_Batie_1 = format_Batie_1.readFeatures(json_Batie_1, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_Batie_1 = new ol.source.Vector({
-    attributions: ' ',
-});
-jsonSource_Batie_1.addFeatures(features_Batie_1);
+var jsonSource_Batie_1 = new ol.source.Vector({attributions: ' '});
 cluster_Batie_1 = new ol.source.Cluster({
   distance: 30,
   source: jsonSource_Batie_1
