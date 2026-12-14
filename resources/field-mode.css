@@ -45,3 +45,6 @@ body.force-desktop-layout .field-status{font-size:14px;padding:10px 14px;max-wid
 body.force-desktop-layout .field-panel{left:auto;right:16px;bottom:16px;width:420px;max-width:calc(100vw - 32px);max-height:75vh;padding:18px;font-size:16px}
 body.force-desktop-layout .field-panel h2{font-size:21px}
 body.force-desktop-layout .field-panel input{min-height:48px;font-size:17px}
+
+html,body,#map{width:100%;}
+body.force-mobile-layout,body.force-mobile-layout html,body.force-mobile-layout #map{height:100%;height:100dvh;min-height:100%;overflow:hidden}
