@@ -62,7 +62,7 @@ function loadChunkStatuses(features){
  for(var i=0;i<keys.length;i+=100){
   (function(batch){jobs.push(sb.from('building_installations').select('building_key,id_batie,id_quartie,id_rue,installed,installed_at,installed_by').in('building_key',batch).then(function(r){
    if(r.error){console.warn('Chunk statuses unavailable',r.error);return}
-   r.data.forEach(function(x){statuses.set(String(x.building_key),x)});
+   var activeKeys=new Set();chunkFeatures.forEach(function(list){list.forEach(function(feature){activeKeys.add(getKey(feature))})});r.data.forEach(function(x){if(activeKeys.has(String(x.building_key)))statuses.set(String(x.building_key),x)});
   }))})(keys.slice(i,i+100));
  }
  return Promise.all(jobs).then(applyStatus);
@@ -118,7 +118,7 @@ function openAccount(){
  show('<h2>الحساب</h2><p>'+esc(session.user.email)+'</p><p>الصلاحية: '+esc(profile&&profile.role||'غير محددة')+'</p>'+
  (profile&&profile.role==='admin'?'<p class="field-muted">إدارة الحسابات وإنشاء المستخدمين تتم حالياً من لوحة Supabase Authentication؛ لا يمكن وضع مفتاح الإدارة السري في المتصفح.</p>':'')+
  '<div class="field-actions"><button class="field-btn secondary" id="field-logout">تسجيل الخروج</button><button class="field-btn secondary" id="field-close">إغلاق</button></div>');
- el('field-close').onclick=close;el('field-logout').onclick=function(){sb.auth.signOut().then(function(){session=null;profile=null;statuses.clear();totalDone=0;el('field-account').textContent='تسجيل الدخول';el('field-account').onclick=openLogin;applyStatus();close();notify('تم تسجيل الخروج')})};
+ el('field-close').onclick=close;el('field-logout').onclick=function(){sb.auth.signOut().then(function(){session=null;profile=null;el('field-account').textContent='تسجيل الدخول';el('field-account').onclick=openLogin;applyStatus();loadOverallCount();close();notify('تم تسجيل الخروج')})};
 }
 el('field-account').onclick=openLogin;
 if(typeof onSingleClickFeatures==='function')map.un('singleclick',onSingleClickFeatures);
