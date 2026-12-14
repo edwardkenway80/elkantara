@@ -13,11 +13,11 @@ var wms_layers = [];
         });
 var jsonSource_Batie_1 = new ol.source.Vector({attributions: ' '});
 cluster_Batie_1 = new ol.source.Cluster({
-  distance: window.matchMedia('(pointer: coarse)').matches ? 42 : 30,
+  distance: window.matchMedia('(pointer: coarse)').matches ? 54 : 38,
   source: jsonSource_Batie_1
 });
 var lyr_Batie_1 = new ol.layer.Vector({
-                declutter: false,
+                declutter: true,
                 source:cluster_Batie_1, 
                 style: style_Batie_1,
                 popuplayertitle: 'لوحات مداخل البنايات',
