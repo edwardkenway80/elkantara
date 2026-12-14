@@ -94,6 +94,9 @@ function openAccount(){
  el('field-close').onclick=close;el('field-logout').onclick=function(){sb.auth.signOut().then(function(){session=null;profile=null;el('field-account').textContent='تسجيل الدخول';close();notify('تم تسجيل الخروج')})};
 }
 el('field-account').onclick=openLogin;
+// Disable the legacy QGIS2Web popups; the field panel owns map-click interaction.
+if(typeof onSingleClickFeatures==='function')map.un('singleclick',onSingleClickFeatures);
+if(typeof onSingleClickWMS==='function')map.un('singleclick',onSingleClickWMS);
 el('field-locate').onclick=function(){
  if(!navigator.geolocation){notify('المتصفح لا يدعم تحديد الموقع');return}
  navigator.geolocation.getCurrentPosition(function(pos){
