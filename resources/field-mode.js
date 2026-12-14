@@ -1,4 +1,4 @@
-/* El Kantara field operations. Configure Supabase in field-config.js before use. */
+/* El Kantara field operations. Original source attributes are preserved. */
 (function(){
 'use strict';
 var cfg=window.ELKANTARA_CONFIG||{};
@@ -14,42 +14,62 @@ function show(html){panel.innerHTML=html;panel.hidden=false}
 function close(){panel.hidden=true}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function notify(msg){var n=document.createElement('div');n.className='field-status';n.textContent=msg;toolbar.appendChild(n);setTimeout(function(){n.remove()},4000)}
-function getId(f){var v=f.get('ID_Batie');return v==null?'':String(v).trim()}
 function allBuildings(){return typeof json_Batie_1!=='undefined'&&Array.isArray(json_Batie_1.features)?json_Batie_1.features:[]}
+function getId(f){var v=f.get('ID_Batie');return v==null?'':String(v)}
+function getKey(f){return String(f.get('__elkantara_key')||'')}
+function initializeStableKeys(){
+ var raw=allBuildings();
+ raw.forEach(function(feature,index){
+  feature.properties=feature.properties||{};
+  feature.properties.__elkantara_key='elkantara:batie_1:'+String(index).padStart(5,'0');
+ });
+ if(typeof jsonSource_Batie_1!=='undefined'){
+  jsonSource_Batie_1.getFeatures().forEach(function(feature,index){
+   feature.set('__elkantara_key','elkantara:batie_1:'+String(index).padStart(5,'0'));
+  });
+ }
+}
+initializeStableKeys();
 function updateProgress(){
- var total=allBuildings().filter(function(f){return f.properties&&f.properties.ID_Batie!=null}).length;
+ var total=allBuildings().length;
  var done=Array.from(statuses.values()).filter(function(x){return x.installed}).length;
  el('field-progress').textContent='تم تركيب '+done+' من '+total+' مبنى';
 }
 function applyStatus(){
- if(typeof jsonSource_Batie_1==='undefined')return;
- jsonSource_Batie_1.getFeatures().forEach(function(f){var s=statuses.get(getId(f));f.set('installation_status',s&&s.installed?'installed':'pending')});
+ if(typeof jsonSource_Batie_1!=='undefined'){
+  jsonSource_Batie_1.getFeatures().forEach(function(f){
+   var s=statuses.get(getKey(f));f.set('installation_status',s&&s.installed?'installed':'pending');
+  });
+ }
  if(typeof lyr_Batie_1!=='undefined')lyr_Batie_1.changed();
  updateProgress();
 }
 function loadStatuses(){
  if(!sb)return Promise.resolve();
- return sb.from('building_installations').select('building_id,installed,installed_at,installed_by').then(function(r){
+ return sb.from('building_installations').select('building_key,id_batie,id_quartie,id_rue,installed,installed_at,installed_by').then(function(r){
   if(r.error){console.error(r.error);notify('تعذر تحميل حالات التركيب');return}
-  statuses.clear();(r.data||[]).forEach(function(x){statuses.set(String(x.building_id),x)});applyStatus();
+  statuses.clear();(r.data||[]).forEach(function(x){statuses.set(String(x.building_key),x)});applyStatus();
  });
 }
-function setStatus(id,installed){
+function setStatus(feature,installed){
  if(!sb||!session){notify('سجّل الدخول أولاً');return}
- sb.from('building_installations').upsert({building_id:id,installed:installed,installed_at:installed?new Date().toISOString():null,installed_by:session.user.id},{onConflict:'building_id'}).select().single().then(function(r){
+ var p=feature.getProperties(),key=getKey(feature);
+ var payload={building_key:key,id_batie:p.ID_Batie==null?null:String(p.ID_Batie),id_quartie:p.ID_Quartie==null?null:String(p.ID_Quartie),id_rue:p.ID_Rue==null?null:String(p.ID_Rue),installed:installed,installed_at:installed?new Date().toISOString():null,installed_by:session.user.id};
+ sb.from('building_installations').upsert(payload,{onConflict:'building_key'}).select().single().then(function(r){
   if(r.error){notify('لم يتم الحفظ: '+r.error.message);return}
-  statuses.set(id,r.data);applyStatus();showBuilding(selected);notify(installed?'تم تسجيل تركيب اللوحة':'تم إلغاء حالة التركيب');
+  statuses.set(key,r.data);applyStatus();showBuilding(selected);notify(installed?'تم تسجيل تركيب اللوحة':'تم إلغاء حالة التركيب');
  });
 }
 function showBuilding(f){
- selected=f;var id=getId(f),p=f.getProperties(),s=statuses.get(id),done=!!(s&&s.installed);
+ selected=f;var id=getId(f),p=f.getProperties(),key=getKey(f),s=statuses.get(key),done=!!(s&&s.installed);
  var canWrite=!!(session&&profile&&(profile.role==='contractor'||profile.role==='admin'));
  show('<h2>المبنى رقم '+esc(id||'غير محدد')+'</h2>'+
- '<p>التسمية: '+esc(p['Dénominat']||'—')+'</p><p>الحي: '+esc(p.ID_Quartie||'—')+' | الشارع: '+esc(p.ID_Rue||'—')+'</p>'+
+ '<p>الحي: '+esc(p.ID_Quartie==null?'—':p.ID_Quartie)+' | الشارع: '+esc(p.ID_Rue==null?'—':p.ID_Rue)+'</p>'+
+ '<p>المعرف الداخلي: <span dir="ltr">'+esc(key)+'</span></p>'+
  '<p>الحالة: <strong class="'+(done?'field-done':'')+'">'+(done?'تم تركيب اللوحة':'لم تُركّب اللوحة بعد')+'</strong></p>'+
  (s&&s.installed_at?'<p class="field-muted">آخر تحديث: '+esc(new Date(s.installed_at).toLocaleString())+'</p>':'')+
  (canWrite?'<div class="field-actions"><button class="field-btn primary" id="field-toggle">'+(done?'إلغاء تأكيد التركيب':'✓ تم تركيب اللوحة')+'</button><button class="field-btn secondary" id="field-close">إغلاق</button></div>':'<p class="field-muted">تسجيل الإنجاز متاح للمقاولين والمدير بعد تسجيل الدخول.</p><button class="field-btn secondary" id="field-close">إغلاق</button>'));
- var toggle=el('field-toggle');if(toggle)toggle.onclick=function(){setStatus(id,!done)};
+ var toggle=el('field-toggle');if(toggle)toggle.onclick=function(){setStatus(f,!done)};
  el('field-close').onclick=close;
 }
 function openLogin(){
@@ -92,7 +112,7 @@ if(typeof ol!=='undefined'&&typeof style_Batie_1==='function'){
  var originalStyle=style_Batie_1;
  style_Batie_1=function(feature,resolution){
   var members=feature.get('features')||[feature];
-  if(members.length===1){var s=statuses.get(getId(members[0]));if(s&&s.installed)return [new ol.style.Style({image:new ol.style.Circle({radius:7,fill:new ol.style.Fill({color:'#087f5b'}),stroke:new ol.style.Stroke({color:'#fff',width:2})}),text:new ol.style.Text({text:String(getId(members[0])),font:'bold 12px sans-serif',offsetY:-15,fill:new ol.style.Fill({color:'#063'})})})]}
+  if(members.length===1){var s=statuses.get(getKey(members[0]));if(s&&s.installed)return [new ol.style.Style({image:new ol.style.Circle({radius:7,fill:new ol.style.Fill({color:'#087f5b'}),stroke:new ol.style.Stroke({color:'#fff',width:2})}),text:new ol.style.Text({text:String(getId(members[0])),font:'bold 12px sans-serif',offsetY:-15,fill:new ol.style.Fill({color:'#063'})})})]}
   return originalStyle(feature,resolution);
  };
  if(typeof lyr_Batie_1!=='undefined')lyr_Batie_1.setStyle(style_Batie_1);
