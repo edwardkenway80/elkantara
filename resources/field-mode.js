@@ -3,7 +3,8 @@
 'use strict';
 var cfg=window.ELKANTARA_CONFIG||{};
 var sb=null,session=null,profile=null,selected=null,userMarker=null;
-var statuses=new Map(),chunkFeatures=new Map(),pendingChunks=new Set(),wantedChunks=new Set();
+var statuses=new Map(),chunkFeatures=new Map(),pendingChunks=new Set(),wantedChunks=new Set(),featureByKey=new Map();
+var chunkQueue=[],activeChunkLoads=0,maxChunkLoads=2;
 var manifest=null,totalDone=null,totalCount=6540,loadTimer=null;
 var toolbar=document.createElement('section');toolbar.className='field-toolbar';toolbar.innerHTML=
 '<button class="field-btn primary" id="field-locate">⌖ تحديد موقعي</button>'+
@@ -34,8 +35,8 @@ function updateProgress(){
  var localDone=Array.from(statuses.values()).filter(function(x){return x.installed}).length;
  el('field-progress').textContent='تم تركيب '+(totalDone===null?localDone:totalDone)+' من '+totalCount+' لوحة مدخل · المعروض '+loadedCount();
 }
-function applyStatus(){
- jsonSource_Batie_1.getFeatures().forEach(function(f){var s=statuses.get(getKey(f));f.set('installation_status',s&&s.installed?'installed':'pending')});
+function applyStatus(keys){
+ (keys||[]).forEach(function(key){var f=featureByKey.get(key);if(f)f.set('installation_status',statuses.has(key)&&statuses.get(key).installed?'installed':'pending')});
  lyr_Batie_1.changed();updateProgress();
 }
 function loadOverallCount(){
@@ -52,20 +53,27 @@ function viewportBbox(){
  return ol.proj.transformExtent([e[0]-dx,e[1]-dy,e[2]+dx,e[3]+dy],'EPSG:3857','EPSG:4326');
 }
 function removeChunk(id){
- (chunkFeatures.get(id)||[]).forEach(function(f){jsonSource_Batie_1.removeFeature(f);statuses.delete(getKey(f))});
+ (chunkFeatures.get(id)||[]).forEach(function(f){var key=getKey(f);jsonSource_Batie_1.removeFeature(f);featureByKey.delete(key);statuses.delete(key)});
  chunkFeatures.delete(id);
 }
+function processChunkQueue(){
+ while(activeChunkLoads<maxChunkLoads&&chunkQueue.length){
+  var chunk=chunkQueue.shift();
+  if(!wantedChunks.has(chunk.id)){pendingChunks.delete(chunk.id);continue}
+  activeChunkLoads++;
+  fetch(chunk.path).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(data){
+   var features=new ol.format.GeoJSON().readFeatures(data,{dataProjection:'EPSG:4326',featureProjection:'EPSG:3857'});
+   if(!wantedChunks.has(chunk.id))return;
+   features.forEach(function(f){var key=String(f.get('__elkantara_key')||'');f.set('__elkantara_key',key);featureByKey.set(key,f)});
+   jsonSource_Batie_1.addFeatures(features);chunkFeatures.set(chunk.id,features);updateProgress();
+   return sb?loadChunkStatuses(features):null;
+  }).catch(function(err){console.error('Chunk load failed:',chunk.path,err);notify('تعذر تحميل جزء من الخريطة')})
+   .finally(function(){pendingChunks.delete(chunk.id);activeChunkLoads--;processChunkQueue()});
+ }
+}
 function loadChunk(chunk){
- if(pendingChunks.has(chunk.id)||chunkFeatures.has(chunk.id))return Promise.resolve();
- pendingChunks.add(chunk.id);
- return fetch(chunk.path).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(data){
-  var features=new ol.format.GeoJSON().readFeatures(data,{dataProjection:'EPSG:4326',featureProjection:'EPSG:3857'});
-  if(!wantedChunks.has(chunk.id))return;
-  features.forEach(function(f){f.set('__elkantara_key',String(f.get('__elkantara_key')||''))});
-  jsonSource_Batie_1.addFeatures(features);chunkFeatures.set(chunk.id,features);lyr_Batie_1.changed();updateProgress();
-  if(sb)return loadChunkStatuses(features);
- }).catch(function(err){console.error('Chunk load failed:',chunk.path,err);notify('تعذر تحميل جزء من الخريطة')})
- .finally(function(){pendingChunks.delete(chunk.id)});
+ if(pendingChunks.has(chunk.id)||chunkFeatures.has(chunk.id))return;
+ pendingChunks.add(chunk.id);chunkQueue.push(chunk);processChunkQueue();
 }
 function loadChunkStatuses(features){
  if(!sb||!features.length)return Promise.resolve();
@@ -73,10 +81,10 @@ function loadChunkStatuses(features){
  for(var i=0;i<keys.length;i+=100){
   (function(batch){jobs.push(sb.from('building_installations').select('building_key,id_batie,id_quartie,id_rue,installed,installed_at,installed_by').in('building_key',batch).then(function(r){
    if(r.error){console.warn('Chunk statuses unavailable',r.error);return}
-   var activeKeys=new Set();chunkFeatures.forEach(function(list){list.forEach(function(feature){activeKeys.add(getKey(feature))})});r.data.forEach(function(x){if(activeKeys.has(String(x.building_key)))statuses.set(String(x.building_key),x)});
+   (r.data||[]).forEach(function(x){var key=String(x.building_key);if(featureByKey.has(key))statuses.set(key,x)});
   }))})(keys.slice(i,i+100));
  }
- return Promise.all(jobs).then(applyStatus);
+ return Promise.all(jobs).then(function(){applyStatus(keys)});
 }
 function syncViewport(){
  var box=viewportBbox();if(!box||!manifest)return;
@@ -85,7 +93,7 @@ function syncViewport(){
  manifest.chunks.forEach(function(c){if(wantedChunks.has(c.id))loadChunk(c)});
  updateProgress();
 }
-function scheduleViewport(){if(loadTimer)clearTimeout(loadTimer);loadTimer=setTimeout(syncViewport,160)}
+function scheduleViewport(){if(loadTimer)clearTimeout(loadTimer);loadTimer=setTimeout(syncViewport,280)}
 function loadManifest(){
  fetch('resources/buildings/manifest.json').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
   manifest=d;totalCount=d.total||6540;updateProgress();syncViewport();loadOverallCount();
@@ -97,7 +105,7 @@ function setStatus(feature,installed){
  var payload={building_key:key,id_batie:p.ID_Batie==null?null:String(p.ID_Batie),id_quartie:p.ID_Quartie==null?null:String(p.ID_Quartie),id_rue:p.ID_Rue==null?null:String(p.ID_Rue),installed:installed,installed_at:installed?new Date().toISOString():null,installed_by:session.user.id};
  sb.from('building_installations').upsert(payload,{onConflict:'building_key'}).select().single().then(function(r){
   if(r.error){notify('لم يتم الحفظ: '+r.error.message);return}
-  statuses.set(key,r.data);applyStatus();showBuilding(selected);loadOverallCount();
+  statuses.set(key,r.data);applyStatus();showBuilding(selected);applyStatus([key]);loadOverallCount();
   notify(installed?'تم تسجيل تركيب لوحة المدخل':'تم إلغاء حالة التركيب');
  });
 }
@@ -129,7 +137,7 @@ function openAccount(){
  show('<h2>الحساب</h2><p>'+esc(session.user.email)+'</p><p>الصلاحية: '+esc(profile&&profile.role||'غير محددة')+'</p>'+
  (profile&&profile.role==='admin'?'<p class="field-muted">إدارة الحسابات وإنشاء المستخدمين تتم حالياً من لوحة Supabase Authentication؛ لا يمكن وضع مفتاح الإدارة السري في المتصفح.</p>':'')+
  '<div class="field-actions"><button class="field-btn secondary" id="field-logout">تسجيل الخروج</button><button class="field-btn secondary" id="field-close">إغلاق</button></div>');
- el('field-close').onclick=close;el('field-logout').onclick=function(){sb.auth.signOut().then(function(){session=null;profile=null;el('field-account').textContent='تسجيل الدخول';el('field-account').onclick=openLogin;applyStatus();loadOverallCount();close();notify('تم تسجيل الخروج')})};
+ el('field-close').onclick=close;el('field-logout').onclick=function(){sb.auth.signOut().then(function(){session=null;profile=null;el('field-account').textContent='تسجيل الدخول';el('field-account').onclick=openLogin;statuses.clear();applyStatus(Array.from(featureByKey.keys()));loadOverallCount();close();notify('تم تسجيل الخروج')})};
 }
 el('field-account').onclick=openLogin;
 if(typeof onSingleClickFeatures==='function')map.un('singleclick',onSingleClickFeatures);
