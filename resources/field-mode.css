@@ -1,6 +1,7 @@
 :root{--field-ink:#14202b;--field-green:#087f5b;--field-red:#c0392b;--field-surface:#fff}
 html,body,#map{height:100%;width:100%;margin:0}
-#map{touch-action:pan-x pan-y}
+#map{touch-action:none;overscroll-behavior:contain}
+#map .ol-viewport{touch-action:none;overscroll-behavior:contain}
 .field-toolbar{position:fixed;z-index:2000;top:12px;right:12px;display:flex;flex-direction:column;gap:10px;max-width:min(300px,calc(100vw - 24px));font-family:Arial,sans-serif}
 .field-btn{min-height:54px;padding:12px 18px;border:2px solid #fff;border-radius:12px;background:#102a43;color:#fff;font-size:17px;font-weight:800;box-shadow:0 2px 10px #0005;cursor:pointer}
 .field-btn:focus-visible,.field-btn:hover{outline:3px solid #ffbf00}
