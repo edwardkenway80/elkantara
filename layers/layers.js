@@ -20,9 +20,9 @@ var lyr_Batie_1 = new ol.layer.Vector({
                 declutter: false,
                 source:cluster_Batie_1, 
                 style: style_Batie_1,
-                popuplayertitle: 'Batie',
+                popuplayertitle: 'لوحات مداخل البنايات',
                 interactive: true,
-                title: '<img src="styles/legend/Batie_1.png" /> Batie'
+                title: '<img src="styles/legend/Batie_1.png" /> لوحات مداخل البنايات'
             });
 var group_PRO = new ol.layer.Group({
                                 layers: [lyr_Batie_1,],
