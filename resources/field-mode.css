@@ -28,3 +28,20 @@ html,body,#map{height:100%;width:100%;margin:0}
  .ol-control{padding:1px!important}.ol-control button{min-width:40px;min-height:40px;font-size:18px}
  #top-left-container,#top-right-container{max-width:calc(100vw - 16px)}
 }
+/* Explicit layout override: auto / phone / desktop. */
+body.force-mobile-layout .field-toolbar{top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;left:8px;max-width:none;gap:6px;align-items:flex-end}
+body.force-mobile-layout .field-toolbar .field-btn{min-height:46px;padding:9px 13px;font-size:15px;max-width:190px}
+body.force-mobile-layout .field-status{font-size:12px;padding:7px 9px;max-width:calc(100vw - 32px)}
+body.force-mobile-layout .field-panel{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:auto;max-width:none;max-height:58dvh;overflow-y:auto;padding:14px;border-radius:14px;font-size:15px}
+body.force-mobile-layout .field-panel h2{font-size:19px}
+body.force-mobile-layout .field-panel input{min-height:46px;font-size:16px}
+body.force-mobile-layout .field-actions{gap:7px}
+body.force-mobile-layout .field-actions .field-btn{flex:1 1 130px}
+body.force-mobile-layout .ol-control{padding:1px!important}
+body.force-mobile-layout .ol-control button{min-width:40px;min-height:40px;font-size:18px}
+body.force-desktop-layout .field-toolbar{top:16px;right:16px;left:auto;max-width:min(300px,calc(100vw - 32px));align-items:stretch;gap:10px}
+body.force-desktop-layout .field-toolbar .field-btn{min-height:54px;padding:12px 18px;font-size:17px;max-width:none}
+body.force-desktop-layout .field-status{font-size:14px;padding:10px 14px;max-width:none}
+body.force-desktop-layout .field-panel{left:auto;right:16px;bottom:16px;width:420px;max-width:calc(100vw - 32px);max-height:75vh;padding:18px;font-size:16px}
+body.force-desktop-layout .field-panel h2{font-size:21px}
+body.force-desktop-layout .field-panel input{min-height:48px;font-size:17px}
