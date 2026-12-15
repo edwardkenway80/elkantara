@@ -121,9 +121,9 @@ function setStatus(feature,installed){
 }
 function showBuilding(f){
  selected=f;var id=getId(f),p=f.getProperties(),key=getKey(f),s=statuses.get(key),done=!!(s&&s.installed);
- var canWrite=!!(session&&profile&&(profile.role==='contractor'||profile.role==='admin'));
+ var canWrite=!!(session&&profile&&(profile.role==='contractor'||profile.role==='admin')),street=streetByPair.get(featurePairKey(f)),streetLabel=street?String(street.get('Dénominat')||'بدون تسمية'):'غير مرتبط بشارع صالح';
  show('<h2>لوحة مدخل رقم '+esc(id||'غير محدد')+'</h2>'+
- '<p>الحي: '+esc(p.ID_Quartie==null?'—':p.ID_Quartie)+' | الشارع: '+esc(p.ID_Rue==null?'—':p.ID_Rue)+'</p>'+
+ '<p>الحي: '+esc(p.ID_Quartie==null?'—':p.ID_Quartie)+' | الشارع: '+esc(streetLabel)+'</p>'+
  '<p>المعرف الداخلي: <span dir="ltr">'+esc(key)+'</span></p>'+
  '<p>الحالة: <strong class="'+(done?'field-done':'')+'">'+(done?'تم تركيب لوحة المدخل':'لم تُركّب لوحة المدخل بعد')+'</strong></p>'+
  (s&&s.installed_at?'<p class="field-muted">آخر تحديث: '+esc(new Date(s.installed_at).toLocaleString())+'</p>':'')+
@@ -154,7 +154,7 @@ if(typeof onSingleClickFeatures==='function')map.un('singleclick',onSingleClickF
 if(typeof onSingleClickWMS==='function')map.un('singleclick',onSingleClickWMS);
 map.on('singleclick',function(evt){
  var found=null,streetFound=null;map.forEachFeatureAtPixel(evt.pixel,function(feature,layer){
-  if(layer===lyr_Batie_1){var members=(feature.get('features')||[feature]).filter(function(f){return activeMode==='street'?featurePairKey(f)===selectedStreetKey:activeMode==='orphans'?!isStreetAssociated(f):false});if(members.length===1)found=members[0];else if(members.length>1)map.getView().animate({center:evt.coordinate,zoom:Math.min(map.getView().getZoom()+2,22),duration:200});return true}
+  if(layer===lyr_Batie_1){var members=(feature.get('features')||[feature]).filter(function(f){return activeMode==='street'?featurePairKey(f)===selectedStreetKey:activeMode==='orphans'?!isStreetAssociated(f):false});if(members.length===1)found=members[0];else if(members.length>1)map.getView().animate({center:evt.coordinate,zoom:Math.min(map.getView().getZoom()+2,22),duration:200});return members.length>0}
   if(layer===lyr_Rue){streetFound=feature;return true}
  });
  if(found)showBuilding(found);else if(streetFound)selectStreet(streetFound);
