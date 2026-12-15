@@ -44,7 +44,10 @@ function loadStreetLayer(){fetch('resources/streets/Rue.geojson').then(function(
 function loadedCount(){var n=0;chunkFeatures.forEach(function(a){n+=a.length});return n}
 function updateProgress(){
  var localDone=Array.from(statuses.values()).filter(function(x){return x.installed}).length;
- el('field-progress').textContent='تم تركيب '+(totalDone===null?localDone:totalDone)+' من '+totalCount+' لوحة مدخل · المعروض '+loadedCount();
+ var label='تم تركيب '+(totalDone===null?localDone:totalDone)+' من '+totalCount+' لوحة مدخل · المعروض '+loadedCount();
+ if(activeMode==='street'&&selectedStreetKey){var n=0,d=0;chunkFeatures.forEach(function(fs){fs.forEach(function(f){if(featurePairKey(f)===selectedStreetKey){n++;var st=statuses.get(getKey(f));if(st&&st.installed)d++}})});label+=' · الشارع المحدد: '+d+'/'+n+' من النقاط المحمّلة'}
+ if(activeMode==='orphans'){var orphanCount=0;chunkFeatures.forEach(function(fs){fs.forEach(function(f){if(!isStreetAssociated(f))orphanCount++})});label+=' · غير المرتبطة المحمّلة: '+orphanCount}
+ el('field-progress').textContent=label;
 }
 function applyStatus(keys){
  (keys||[]).forEach(function(key){var f=featureByKey.get(key);if(f)f.set('installation_status',statuses.has(key)&&statuses.get(key).installed?'installed':'pending')});
