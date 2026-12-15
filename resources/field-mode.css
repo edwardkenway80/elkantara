@@ -78,3 +78,9 @@ body.force-mobile-layout,body.force-mobile-layout html,body.force-mobile-layout 
 .field-help-content li{margin:4px 0}
 .field-help-note{padding:10px 12px;background:#fff8df;border-right:4px solid #e0a800;border-radius:7px}
 .field-help-content .field-actions{margin-top:16px}
+
+
+/* Prominent red warning for the deferred unassociated-points mode. */
+.field-help-warning{margin:12px 0;padding:12px 14px;background:#fff0f0;border:2px solid #c62828;border-right:6px solid #c62828;border-radius:8px;color:#8e1717;line-height:1.8}
+.field-help-warning strong{display:block;color:#b71c1c;font-size:16px}
+.field-help-warning p{margin:6px 0 0;color:#8e1717}
