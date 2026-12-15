@@ -18,15 +18,18 @@ This branch adds a field-first interface to the existing QGIS2Web/OpenLayers map
 - Public read access; authenticated contractor/admin write access.
 - SQL audit trail for status changes.
 
-## Street-first field workflow
+## Hidden-street spatial field workflow
 
-- `resources/streets/Rue.geojson` is loaded as a separate WGS84/CRS84 GeoJSON vector layer; its coordinates are longitude/latitude and are transformed to the map projection at read time.
-- The initial field view shows streets. Selecting a street filters the clustered building-point layer by the composite pair `ID_Quartie + ID_Rue`; `ID_Rue` alone is never treated as unique.
-- The building-point source remains viewport-loaded. When a street is selected, only matching points are styled and selectable; cluster positions are recalculated from the filtered members so unrelated points do not distort the displayed clusters.
-- The **لوحات غير مرتبطة بشارع** mode exposes points without a valid matching street feature. This includes missing/zero IDs and points whose street pair has no usable line geometry. These records are not deleted, re-keyed, or omitted from the overall installation total.
-- The street-mode progress suffix reports only points currently loaded in the viewport, not a complete street-wide denominator. The global installed count remains independent and covers the full dataset.
-- If the street GeoJSON fails to load, the interface falls back to showing all building points. It must never leave the map empty or hide points because street data is unavailable.
-- Do not edit the source point ordering or regenerate `building_key` values after field work starts without a migration mapping.
+- `resources/streets/Rue.geojson` is loaded as WGS84/CRS84 GeoJSON for spatial selection only. Street geometries are not rendered on the map and are not exposed in the layer switcher.
+- A worker selects a street by clicking near its location on the map. The nearest street geometry within a 35 m click tolerance is selected; the map then shows the building entrance plates in that street's working area.
+- The selected set is the union of (a) points whose composite `ID_Quartie + ID_Rue` matches the selected street and (b) all loaded points within 25 ground metres of its geometry. `ID_Rue` alone is never treated as unique.
+- Spatial proximity is only a candidate inclusion rule. Original IDs and attributes are never changed; the worker visually decides which nearby entrance plates belong to the selected street. The feature popup identifies exact ID matches separately from proximity-only candidates.
+- Proximity is calculated using Web Mercator coordinates with local latitude scale correction; no external projection definition is required.
+- The building-point source remains viewport-loaded and clustered. Only matching and nearby points are styled and selectable; cluster positions are recalculated from filtered members.
+- The **لوحات غير مرتبطة بشارع** mode exposes points without a valid matching street feature, including missing/zero IDs and points whose street pair has no usable line geometry. These records remain available even if they are not within 25 m of the selected street.
+- Street progress reports only currently loaded points in the viewport, not a complete street-wide denominator. The global installed count remains independent and covers all 6,540 features.
+- If street GeoJSON loading fails, the interface falls back to showing all building points. It must never leave the map empty or hide points because street data is unavailable.
+- Do not edit source point ordering or regenerate `building_key` values after field work begins without a migration mapping.
 
 ## Deployment requirements
 
