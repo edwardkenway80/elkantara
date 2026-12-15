@@ -101,7 +101,7 @@ function processChunkQueue(){
    features.forEach(function(f){var key=String(f.get('__elkantara_key')||'');f.set('__elkantara_key',key);featureByKey.set(key,f)});
    if(activeMode==='street')refreshSelectedSpatialKeys(features);
    var loadEpoch=chunk.epoch,loadMode=activeMode;
-   if(loadMode==='installed'){var statusJob=sb?loadChunkStatuses(features):Promise.resolve();return statusJob.then(function(){if(loadEpoch!==selectionEpoch||activeMode!=='installed')return;var installed=sb?features.filter(function(f){var st=statuses.get(getKey(f));return !!(st&&st.installed)}):[];features.forEach(function(f){if(!installed.includes(f))featureByKey.delete(getKey(f))});jsonSource_Batie_1.addFeatures(installed);chunkFeatures.set(chunk.id,installed);updateProgress();});}
+   if(loadMode==='installed'){var statusJob=sb?loadChunkStatuses(features):Promise.resolve();return statusJob.then(function(){if(loadEpoch!==selectionEpoch||activeMode!=='installed')return;var installed=sb?features.filter(function(f){var st=statuses.get(getKey(f));return !!(st&&st.installed)}):[];features.forEach(function(f){if(!installed.includes(f)){featureByKey.delete(getKey(f));statuses.delete(getKey(f))}});jsonSource_Batie_1.addFeatures(installed);chunkFeatures.set(chunk.id,installed);updateProgress();});}
    jsonSource_Batie_1.addFeatures(features);chunkFeatures.set(chunk.id,features);updateProgress();
    return sb?loadChunkStatuses(features):null;
   }).catch(function(err){console.error('Chunk load failed:',chunk.path,err);notify('تعذر تحميل جزء من الخريطة')})
@@ -153,7 +153,7 @@ function setStatus(feature,installed){
  var payload={building_key:key,id_batie:p.ID_Batie==null?null:String(p.ID_Batie),id_quartie:p.ID_Quartie==null?null:String(p.ID_Quartie),id_rue:p.ID_Rue==null?null:String(p.ID_Rue),installed:installed,installed_at:installed?new Date().toISOString():null,installed_by:session.user.id};
  sb.from('building_installations').upsert(payload,{onConflict:'building_key'}).select().single().then(function(r){
   if(r.error){notify('لم يتم الحفظ: '+r.error.message);return}
-  statuses.set(key,r.data);showBuilding(selected);applyStatus([key]);loadOverallCount();
+  statuses.set(key,r.data);if(activeMode==='installed'&&!installed){jsonSource_Batie_1.removeFeature(f);featureByKey.delete(key);chunkFeatures.forEach(function(fs,id){chunkFeatures.set(id,fs.filter(function(x){return getKey(x)!==key}))})}showBuilding(selected);applyStatus([key]);loadOverallCount();
   notify(installed?'تم تسجيل تركيب لوحة المدخل':'تم إلغاء حالة التركيب');
  });
 }
