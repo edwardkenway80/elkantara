@@ -48,7 +48,7 @@ var group_imgsat = new ol.layer.Group({
                                 fold: 'open',
                                 title: 'img sat'});
 
-lyr_GoogleSatellite_0.setVisible(true);lyr_Batie_1.setVisible(true);
+lyr_GoogleSatellite_0.setVisible(true);lyr_Rue.setVisible(true);lyr_Batie_1.setVisible(false);
 var layersList = [group_imgsat,group_PRO];
 lyr_Batie_1.set('fieldAliases', {'ID_Batie': 'ID_Batie', 'Dénominat': 'Dénominat', 'ID_Quartie': 'ID_Quartie', 'ID_Rue': 'ID_Rue', });
 lyr_Batie_1.set('fieldImages', {'ID_Batie': 'TextEdit', 'Dénominat': 'TextEdit', 'ID_Quartie': 'TextEdit', 'ID_Rue': 'TextEdit', });
