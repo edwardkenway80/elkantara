@@ -24,8 +24,23 @@ var lyr_Batie_1 = new ol.layer.Vector({
                 interactive: true,
                 title: '<img src="styles/legend/Batie_1.png" /> لوحات مداخل البنايات'
             });
+var jsonSource_Rue = new ol.source.Vector({attributions: ' '});
+var lyr_Rue = new ol.layer.Vector({
+    source: jsonSource_Rue,
+    style: function(feature, resolution) {
+        var name = String(feature.get('Dénominat') || '');
+        var outline = new ol.style.Style({stroke: new ol.style.Stroke({color: 'rgba(255,255,255,0.95)', width: 7})});
+        var line = new ol.style.Style({stroke: new ol.style.Stroke({color: '#087fbb', width: 3})});
+        if (resolution < 3 && name) line.setText(new ol.style.Text({text: name, font: 'bold 12px sans-serif', placement: 'line', fill: new ol.style.Fill({color: '#123047'}), stroke: new ol.style.Stroke({color: '#fff', width: 3}), overflow: true}));
+        return [outline, line];
+    },
+    interactive: true,
+    title: 'الشوارع'
+});
+lyr_Rue.setZIndex(20);
+lyr_Batie_1.setZIndex(30);
 var group_PRO = new ol.layer.Group({
-                                layers: [lyr_Batie_1,],
+                                layers: [lyr_Rue, lyr_Batie_1],
                                 fold: 'open',
                                 title: 'القنطرة PRO'});
 var group_imgsat = new ol.layer.Group({
