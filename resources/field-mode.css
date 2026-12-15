@@ -62,4 +62,7 @@ body.force-mobile-layout,body.force-mobile-layout html,body.force-mobile-layout 
 .field-install-action[hidden]{display:none}
 .field-install-action.field-install-done{background:#087f5b}
 @media(max-width:699px){.field-install-action{left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);right:8px;width:calc(100% - 16px);min-height:48px;font-size:15px}}
-\n/* Independent toggle for the installed-plates overview. */\n.field-installed-toggle{position:fixed;z-index:2050;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);min-height:48px;padding:11px 16px;border-radius:999px;box-shadow:0 4px 16px #0007;max-width:calc(100vw - 24px)}\n@media(max-width:699px){.field-installed-toggle{right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);min-height:44px;font-size:14px;padding:9px 12px}}\n
+
+/* Independent toggle for the installed-plates overview. */
+.field-installed-toggle{position:fixed;z-index:2050;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);min-height:48px;padding:11px 16px;border-radius:999px;box-shadow:0 4px 16px #0007;max-width:calc(100vw - 24px)}
+@media(max-width:699px){.field-installed-toggle{right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);min-height:44px;font-size:14px;padding:9px 12px}}
