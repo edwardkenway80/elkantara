@@ -6,8 +6,11 @@ var sb=null,session=null,profile=null,selected=null,userMarker=null;
 var statuses=new Map(),chunkFeatures=new Map(),pendingChunks=new Set(),wantedChunks=new Set(),featureByKey=new Map();
 var chunkQueue=[],activeChunkLoads=0,maxChunkLoads=2;
 var manifest=null,totalDone=null,totalCount=6540,loadTimer=null;
+var validStreetPairs=new Set(),streetByPair=new Map(),activeMode='streets',selectedStreetKey=null,selectedStreetName='';
 var toolbar=document.createElement('section');toolbar.className='field-toolbar';toolbar.innerHTML=
 '<button class="field-btn primary" id="field-locate">⌖ تحديد موقعي</button>'+
+'<button class="field-btn secondary" id="field-streets">عرض الشوارع</button>'+
+'<button class="field-btn secondary" id="field-orphans">لوحات غير مرتبطة بشارع</button>'+
 '<button class="field-btn secondary" id="field-layout">العرض: تلقائي</button>'+
 '<div class="field-status" id="field-progress">جارٍ تحميل نطاق الخريطة…</div>'+
 '<button class="field-btn secondary" id="field-account">تسجيل الدخول</button>';
@@ -30,6 +33,13 @@ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){retur
 function notify(msg){var n=document.createElement('div');n.className='field-status';n.textContent=msg;toolbar.appendChild(n);setTimeout(function(){n.remove()},4000)}
 function getId(f){var v=f.get('ID_Batie');return v==null?'':String(v)}
 function getKey(f){return String(f.get('__elkantara_key')||'')}
+function pairKey(q,r){if(q==null||r==null)return '';q=String(q).trim();r=String(r).trim();if(!q||!r||q==='0'||r==='0')return '';return q+'|'+r}
+function featurePairKey(f){return pairKey(f.get('ID_Quartie'),f.get('ID_Rue'))}
+function isStreetAssociated(f){var k=featurePairKey(f);return !!k&&validStreetPairs.has(k)}
+function showStreetMode(){activeMode='streets';selectedStreetKey=null;selectedStreetName='';lyr_Batie_1.setVisible(false);lyr_Rue.setVisible(true);close();updateProgress()}
+function showOrphanMode(){activeMode='orphans';selectedStreetKey=null;selectedStreetName='';lyr_Batie_1.setVisible(true);lyr_Rue.setVisible(true);lyr_Batie_1.changed();close();scheduleViewport();updateProgress();notify('وضع اللوحات غير المرتبطة بشارع؛ حرّك الخريطة لاستعراضها')}
+function selectStreet(f){var k=pairKey(f.get('ID_Quartie'),f.get('ID_Rue'));if(!k||!validStreetPairs.has(k))return;activeMode='street';selectedStreetKey=k;selectedStreetName=String(f.get('Dénominat')||'شارع بدون تسمية');lyr_Rue.setVisible(true);lyr_Batie_1.setVisible(true);lyr_Batie_1.changed();var g=f.getGeometry();if(g&&!g.isEmpty())map.getView().fit(g.getExtent(),{padding:[70,70,70,70],maxZoom:19,duration:250});show('<h2>'+esc(selectedStreetName)+'</h2><p>الحي: '+esc(f.get('ID_Quartie'))+' · رقم الشارع: '+esc(f.get('ID_Rue'))+'</p><p>تظهر الآن لوحات مداخل البنايات المرتبطة بهذا الشارع فقط. حرّك الخريطة على امتداده لاستكمال تحميل النقاط.</p><div class="field-actions"><button class="field-btn secondary" id="field-back-streets">العودة إلى جميع الشوارع</button><button class="field-btn secondary" id="field-close">إغلاق</button></div>');el('field-back-streets').onclick=showStreetMode;el('field-close').onclick=close;}
+function loadStreetLayer(){fetch('resources/streets/Rue.geojson').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(data){var features=new ol.format.GeoJSON().readFeatures(data,{dataProjection:'EPSG:4326',featureProjection:'EPSG:3857'});features.forEach(function(f){var k=pairKey(f.get('ID_Quartie'),f.get('ID_Rue')),g=f.getGeometry();if(k&&g&&!g.isEmpty()){validStreetPairs.add(k);streetByPair.set(k,f)}});jsonSource_Rue.addFeatures(features);lyr_Rue.setVisible(true);lyr_Batie_1.setVisible(false);notify('تم تحميل '+validStreetPairs.size+' شارعاً صالحاً للاختيار');}).catch(function(err){console.error('Street layer load failed',err);notify('تعذر تحميل طبقة الشوارع؛ ستبقى بيانات اللوحات متاحة في وضع الاستثناءات')})}
 function loadedCount(){var n=0;chunkFeatures.forEach(function(a){n+=a.length});return n}
 function updateProgress(){
  var localDone=Array.from(statuses.values()).filter(function(x){return x.installed}).length;
@@ -143,18 +153,20 @@ el('field-account').onclick=openLogin;
 if(typeof onSingleClickFeatures==='function')map.un('singleclick',onSingleClickFeatures);
 if(typeof onSingleClickWMS==='function')map.un('singleclick',onSingleClickWMS);
 map.on('singleclick',function(evt){
- var found=null;map.forEachFeatureAtPixel(evt.pixel,function(feature,layer){
-  if(layer===lyr_Batie_1){var members=feature.get('features')||[feature];if(members.length===1)found=members[0];else map.getView().animate({center:evt.coordinate,zoom:Math.min(map.getView().getZoom()+2,22),duration:200});return true}
+ var found=null,streetFound=null;map.forEachFeatureAtPixel(evt.pixel,function(feature,layer){
+  if(layer===lyr_Batie_1){var members=(feature.get('features')||[feature]).filter(function(f){return activeMode==='street'?featurePairKey(f)===selectedStreetKey:activeMode==='orphans'?!isStreetAssociated(f):false});if(members.length===1)found=members[0];else if(members.length>1)map.getView().animate({center:evt.coordinate,zoom:Math.min(map.getView().getZoom()+2,22),duration:200});return true}
+  if(layer===lyr_Rue){streetFound=feature;return true}
  });
- if(found)showBuilding(found);
+ if(found)showBuilding(found);else if(streetFound)selectStreet(streetFound);
 });
+el('field-streets').onclick=showStreetMode;el('field-orphans').onclick=showOrphanMode;
 var pointStyles={
  pending:new ol.style.Style({image:new ol.style.Circle({radius:4,fill:new ol.style.Fill({color:'#d94841'}),stroke:new ol.style.Stroke({color:'#fff',width:1})})}),
  installed:new ol.style.Style({image:new ol.style.Circle({radius:5,fill:new ol.style.Fill({color:'#087f5b'}),stroke:new ol.style.Stroke({color:'#fff',width:1})})})
 };
 var clusterStyleCache=new Map(),singleStyleCache=new Map();
 style_Batie_1=function(feature,resolution){
- var members=feature.get('features')||[feature],count=members.length;
+ var members=(feature.get('features')||[feature]).filter(function(f){if(activeMode==='street')return featurePairKey(f)===selectedStreetKey;if(activeMode==='orphans')return !isStreetAssociated(f);return false}),count=members.length;if(!count)return null;
  if(count>1){
   var bucket=count,cached=clusterStyleCache.get(bucket);
   if(cached)return cached;
@@ -169,7 +181,7 @@ style_Batie_1=function(feature,resolution){
  cachedSingle=new ol.style.Style({image:new ol.style.Circle({radius:done?6:5,fill:new ol.style.Fill({color:done?'#087f5b':'#d94841'}),stroke:new ol.style.Stroke({color:'#fff',width:1})}),text:new ol.style.Text({text:getId(f),font:'bold 10px sans-serif',offsetY:-12,fill:new ol.style.Fill({color:'#14202b'}),stroke:new ol.style.Stroke({color:'#fff',width:2})})});
  singleStyleCache.set(cacheKey,cachedSingle);return cachedSingle;
 };
-lyr_Batie_1.setStyle(style_Batie_1);map.on('moveend',scheduleViewport);map.on('change:size',scheduleViewport);
+lyr_Batie_1.setStyle(style_Batie_1);lyr_Batie_1.setVisible(false);lyr_Rue.setVisible(true);map.on('moveend',scheduleViewport);map.on('change:size',scheduleViewport);
 el('field-locate').onclick=function(){
  if(!navigator.geolocation){notify('المتصفح لا يدعم تحديد الموقع');return}
  navigator.geolocation.getCurrentPosition(function(pos){
@@ -180,5 +192,5 @@ el('field-locate').onclick=function(){
 };
 if(cfg.url&&cfg.anonKey&&window.supabase){sb=window.supabase.createClient(cfg.url,cfg.anonKey);sb.auth.getSession().then(function(r){session=r.data.session;loadProfile()});sb.auth.onAuthStateChange(function(_event,s){session=s;loadProfile()});loadOverallCount()}
 else{el('field-progress').textContent='وضع المشاهدة — يلزم إعداد Supabase'}
-loadManifest();
+loadStreetLayer();loadManifest();
 })();
