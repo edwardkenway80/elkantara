@@ -1,48 +1,89 @@
 <!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-capable" content="yes">
-        <link rel="stylesheet" href="./resources/ol.css">
-        <link rel="stylesheet" href="./resources/field-mode.css?v=street-17">
-        <link rel="stylesheet" href="resources/fontawesome-all.min.css">
-        <link href="resources/photon-geocoder-autocomplete.min.css" rel="stylesheet">
-        <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
-        <link rel="stylesheet" href="./resources/qgis2web.css">
-        <style>
-        html, body { background-color: #ffffff; }
-        .ol-control > * { background-color: #f8f8f8!important; color: #444444!important; border-radius: 0px; }
-        .ol-attribution a, .gcd-gl-input::placeholder, .search-layer-input-search::placeholder { color: #444444!important; }
-        .search-layer-input-search { background-color: #f8f8f8!important; }
-        .ol-control > *:focus, .ol-control >*:hover { background-color: rgba(248, 248, 248, 0.7)!important; }
-        .ol-control { background-color: rgba(255,255,255,.4) !important; padding: 2px !important; }
-        </style>
-        <style>
-        html, body, #map { width: 100%; height: 100%; padding: 0; margin: 0; }
-        </style>
-        <title></title>
-    </head>
-    <body>
-        <div id="map">
-            <div id="popup" class="ol-popup">
-                <a href="#" id="popup-closer" class="ol-popup-closer"></a>
-                <div id="popup-content"></div>
-            </div>
-        </div>
-        <script src="resources/qgis2web_expressions.js"></script>
-        <script src="./resources/functions.js"></script>
-        <script src="./resources/ol.js"></script>
-        <script src="./resources/ol-layerswitcher.js"></script>
-        <script src="resources/photon-geocoder-autocomplete.min.js"></script>
-        <script src="styles/Batie_1_style.js?v=cluster-white-1"></script>
-        <script src="./layers/layers.js?v=street-12" type="text/javascript"></script>
-        <script src="./resources/Autolinker.min.js"></script>
-        <script src="./resources/qgis2web.js?v=street-12"></script>
-        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-        <script src="./resources/field-config.js"></script>
-        <script src="./resources/field-mode.js?v=street-16"></script>
-    </body>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<meta name="description" content="منصة بلدية القنطرة لمتابعة تركيب لوحات مداخل البنايات ميدانيًا.">
+<meta property="og:title" content="منصة القنطرة | متابعة تركيب لوحات مداخل البنايات">
+<meta property="og:description" content="تنظيم العمل حسب الشوارع وتوثيق عمليات تركيب لوحات مداخل البنايات.">
+<title>منصة القنطرة | متابعة تركيب لوحات مداخل البنايات</title>
+<link rel="stylesheet" href="./resources/landing.css?v=1">
+</head>
+<body>
+<header class="site-header">
+ <div class="container nav">
+  <a class="brand" href="./" aria-label="منصة القنطرة">
+   <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V8l8-5 8 5v11"/><path d="M9 19v-6h6v6"/><path d="M2 19h20"/></svg></span>
+   <span>منصة القنطرة</span>
+  </a>
+  <nav class="nav-links" aria-label="التنقل الرئيسي">
+   <a href="#features">المميزات</a><a href="#workflow">طريقة العمل</a><a href="#security">الأمان</a>
+  </nav>
+  <a class="nav-cta" href="./app.html">الدخول إلى المنصة <span aria-hidden="true">←</span></a>
+ </div>
+</header>
+<main>
+<section class="hero">
+ <div class="container hero-grid">
+  <div>
+   <span class="eyebrow"><span class="eyebrow-dot"></span> مشروع رقمي لخدمة بلدية القنطرة</span>
+   <h1>متابعة ميدانية أدقّ،<br><span>وإنجاز موثّق</span></h1>
+   <p class="hero-copy">منصة رقمية لتنظيم ومتابعة تركيب لوحات مداخل البنايات، تساعد فرق العمل على متابعة النقاط حسب الشوارع وتسجيل عمليات الإنجاز على خريطة موحّدة.</p>
+   <div class="hero-actions"><a class="primary-btn" href="./app.html">الدخول إلى الخريطة <span aria-hidden="true">←</span></a><a class="secondary-btn" href="#features">اكتشف المنصة</a></div>
+   <p class="hero-note">للاطلاع العام، يمكن فتح الخريطة. تسجيل عمليات التركيب يتطلب حسابًا مصرحًا به.</p>
+  </div>
+  <div class="visual-wrap" aria-label="رسم توضيحي لخريطة ونقاط ميدانية">
+   <div class="map-visual">
+    <svg viewBox="0 0 620 410" role="img" aria-label="خريطة توضيحية للشوارع ونقاط لوحات مداخل البنايات">
+     <rect width="620" height="410" fill="#eaf2f4"/>
+     <path d="M-20 90L170 35 260 82 390 22 650 80M-30 300L130 240 250 280 390 220 650 290M80-20L130 430M300-20L340 430M510-20L465 430" stroke="#fff" stroke-width="28" fill="none"/>
+     <path d="M-20 90L170 35 260 82 390 22 650 80M-30 300L130 240 250 280 390 220 650 290M80-20L130 430M300-20L340 430M510-20L465 430" stroke="#cbdbe1" stroke-width="2" fill="none" stroke-dasharray="5 7"/>
+     <path d="M-10 185C100 145 160 185 235 160S390 115 630 165" stroke="#c2dce8" stroke-width="13" fill="none"/>
+     <path d="M-10 185C100 145 160 185 235 160S390 115 630 165" stroke="#fff" stroke-width="2" fill="none"/>
+     <g fill="#d6e5df" stroke="#c1d5ca" stroke-width="1"><rect x="35" y="112" width="52" height="34" rx="5"/><rect x="165" y="105" width="55" height="32" rx="5"/><rect x="380" y="92" width="62" height="36" rx="5"/><rect x="520" y="110" width="55" height="33" rx="5"/><rect x="45" y="325" width="64" height="38" rx="5"/><rect x="180" y="315" width="52" height="34" rx="5"/><rect x="385" y="315" width="70" height="36" rx="5"/><rect x="520" y="325" width="55" height="32" rx="5"/></g>
+     <g fill="#176da7" stroke="#fff" stroke-width="4"><circle cx="155" cy="183" r="10"/><circle cx="215" cy="168" r="10"/><circle cx="275" cy="151" r="10"/><circle cx="350" cy="145" r="10"/><circle cx="420" cy="151" r="10"/><circle cx="475" cy="166" r="10"/></g>
+     <g fill="#1a9b73" stroke="#fff" stroke-width="4"><circle cx="180" cy="260" r="10"/><circle cx="260" cy="270" r="10"/><circle cx="365" cy="250" r="10"/><circle cx="455" cy="265" r="10"/></g>
+     <g font-family="Arial,sans-serif" font-size="12" fill="#6d8996"><text x="38" y="55">STREET NETWORK</text><text x="420" y="390">EL KANTARA</text></g>
+    </svg>
+   </div>
+   <div class="map-label one"><span class="label-icon">⌖</span><span><strong>تحديد حسب الشارع</strong>نطاق عمل واضح</span></div>
+   <div class="map-label two"><span class="label-icon">✓</span><span><strong>تسجيل الإنجاز</strong>متابعة موثّقة</span></div>
+  </div>
+ </div>
+</section>
+<section class="section" id="features"><div class="container">
+ <div class="section-head"><span class="section-kicker">إمكانات المنصة</span><h2>كل تفاصيل العمل الميداني في مكان واحد</h2><p>أدوات عملية تساعد على تنظيم متابعة لوحات مداخل البنايات، مع الحفاظ على البيانات الأصلية وسجل العمليات.</p></div>
+ <div class="feature-grid">
+  <article class="feature"><div class="feature-icon">⌖</div><h3>خريطة تفاعلية</h3><p>استعراض مواقع لوحات مداخل البنايات والتنقل داخل النطاق الجغرافي للمشروع.</p></article>
+  <article class="feature"><div class="feature-icon">⌁</div><h3>العمل حسب الشوارع</h3><p>اختيار الشارع وعرض نقاط العمل المرتبطة به لتسهيل تنظيم المهام الميدانية.</p></article>
+  <article class="feature"><div class="feature-icon">✓</div><h3>تسجيل التركيب</h3><p>تأكيد تركيب اللوحة أو تصحيح الحالة عند الحاجة من خلال حساب مخوّل.</p></article>
+  <article class="feature"><div class="feature-icon">▦</div><h3>متابعة الإنجاز</h3><p>عرض حالة اللوحات المركّبة ومتابعة التقدم الإجمالي للمشروع.</p></article>
+  <article class="feature"><div class="feature-icon">◷</div><h3>سجل العمليات</h3><p>توثيق تغييرات حالة التركيب وربطها بالحساب الذي نفّذ العملية ووقتها.</p></article>
+  <article class="feature"><div class="feature-icon">▤</div><h3>واجهة ميدانية مرنة</h3><p>واجهة قابلة للاستخدام على الحاسوب والهاتف لدعم فرق العمل أثناء التنقل.</p></article>
+ </div>
+</div></section>
+<section class="section soft" id="workflow"><div class="container">
+ <div class="section-head"><span class="section-kicker">سير العمل</span><h2>ثلاث خطوات واضحة</h2><p>تسلسل بسيط يساعد العامل على الانتقال من تحديد الموقع إلى توثيق الإنجاز.</p></div>
+ <div class="steps">
+  <article class="step"><div class="step-number">١</div><h3>اختر الشارع</h3><p>انقر على موقع الشارع في الخريطة لعرض نقاط لوحات المداخل ضمن نطاق العمل.</p></article>
+  <article class="step"><div class="step-number">٢</div><h3>تحقق من النقطة</h3><p>افتح نقطة اللوحة وراجع بياناتها ميدانيًا قبل تسجيل حالة التركيب.</p></article>
+  <article class="step"><div class="step-number">٣</div><h3>وثّق الإنجاز</h3><p>سجّل تأكيد التركيب بحسابك لتظهر العملية ضمن متابعة المشروع.</p></article>
+ </div>
+</div></section>
+<section class="section" id="security"><div class="container security">
+ <div class="security-panel"><div><span class="eyebrow" style="background:#ffffff18;border-color:#ffffff30;color:#e5f5ff">حوكمة الوصول</span><h3>صلاحيات واضحة وسجلّ قابل للمراجعة</h3><p>تُدار عمليات التحديث من خلال حسابات مخصصة وصلاحيات محددة.</p></div><div style="font-size:12px;color:#d5e8f3">منصة متابعة ميدانية — بلدية القنطرة</div></div>
+ <div><div class="section-kicker">الأمان والمسؤولية</div><h2 style="margin:8px 0 24px">الوصول المناسب لكل دور</h2>
+  <div class="security-list">
+   <div class="security-item"><span class="check">✓</span><div><strong>اطلاع عام</strong><span>إمكانية استعراض الخريطة دون صلاحية تعديل بيانات الإنجاز.</span></div></div>
+   <div class="security-item"><span class="check">✓</span><div><strong>حسابات العمال</strong><span>تسجيل عمليات التركيب أو إلغائها بعد تسجيل الدخول بحساب مخصص.</span></div></div>
+   <div class="security-item"><span class="check">✓</span><div><strong>إدارة مركزية</strong><span>إدارة الحسابات والصلاحيات من خلال المسؤول المخوّل.</span></div></div>
+   <div class="security-item"><span class="check">✓</span><div><strong>توثيق التغييرات</strong><span>الاحتفاظ بسجل يوضح الحساب المنفّذ ووقت تغيير حالة اللوحة.</span></div></div>
+  </div>
+ </div>
+</div></section>
+<section class="section soft"><div class="container"><div class="final-cta"><h2>ابدأ متابعة العمل الميداني</h2><p>انتقل إلى الخريطة التفاعلية لمتابعة لوحات مداخل البنايات في بلدية القنطرة.</p><a class="primary-btn" href="./app.html">الدخول إلى المنصة <span aria-hidden="true">←</span></a></div></div></section>
+</main>
+<footer class="site-footer"><div class="container footer-row"><span>© منصة متابعة تركيب لوحات مداخل البنايات — بلدية القنطرة</span><a href="https://github.com/edwardkenway80/elkantara" target="_blank" rel="noopener noreferrer">تطوير عادل هزرش</a></div></footer>
+</body>
 </html>
