@@ -1,0 +1,86 @@
+:root{--field-ink:#14202b;--field-green:#087f5b;--field-red:#c0392b;--field-surface:#fff}
+html,body,#map{height:100%;width:100%;margin:0}
+#map{touch-action:none;overscroll-behavior:contain}
+#map .ol-viewport{touch-action:none;overscroll-behavior:contain}
+.field-toolbar{position:fixed;z-index:2000;top:12px;right:12px;display:flex;flex-direction:column;gap:10px;max-width:min(300px,calc(100vw - 24px));font-family:Arial,sans-serif}
+.field-btn{min-height:54px;padding:12px 18px;border:2px solid #fff;border-radius:12px;background:#102a43;color:#fff;font-size:17px;font-weight:800;box-shadow:0 2px 10px #0005;cursor:pointer}
+.field-btn:focus-visible,.field-btn:hover{outline:3px solid #ffbf00}
+.field-btn.primary{background:#087f5b}.field-btn.secondary{background:#334e68}
+.field-status{background:#fff;color:#14202b;border:2px solid #102a43;border-radius:12px;padding:10px 14px;font-weight:700;box-shadow:0 2px 10px #0004}
+.field-panel{position:fixed;z-index:2100;inset:auto 12px 12px 12px;max-width:560px;margin:auto;background:#fff;color:#14202b;border:2px solid #102a43;border-radius:16px;padding:18px;box-shadow:0 8px 32px #0006;font:16px/1.5 Arial,sans-serif;max-height:75vh;overflow:auto}
+.field-panel[hidden]{display:none}
+.field-panel h2{font-size:21px;margin:0 0 12px}
+.field-panel input{box-sizing:border-box;width:100%;min-height:48px;padding:10px;border:2px solid #78909c;border-radius:8px;font-size:17px;margin:6px 0 12px}
+.field-actions{display:flex;gap:8px;flex-wrap:wrap}
+.field-actions .field-btn{flex:1}
+.field-muted{color:#52606d;font-size:14px}
+.field-done{color:#087f5b;font-weight:800}
+.ol-control button{min-width:44px;min-height:44px;font-size:20px}
+@media(min-width:700px){.field-toolbar{top:16px;right:16px}.field-panel{right:16px;left:auto;bottom:16px;width:420px}}
+
+@media(max-width:699px){
+ html,body,#map{height:100%;height:100dvh;min-height:100%;overflow:hidden}
+ .field-toolbar{top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;left:8px;max-width:none;gap:6px;align-items:flex-end}
+ .field-toolbar .field-btn{min-height:46px;padding:9px 13px;font-size:15px;max-width:190px}
+ .field-status{font-size:12px;padding:7px 9px;max-width:calc(100vw - 32px)}
+ .field-panel{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:auto;max-width:none;max-height:58dvh;overflow-y:auto;padding:14px;border-radius:14px;font-size:15px}
+ .field-panel h2{font-size:19px}.field-panel input{min-height:46px;font-size:16px}
+ .field-actions{gap:7px}.field-actions .field-btn{flex:1 1 130px}
+ .ol-control{padding:1px!important}.ol-control button{min-width:40px;min-height:40px;font-size:18px}
+ #top-left-container,#top-right-container{max-width:calc(100vw - 16px)}
+}
+/* Explicit layout override: auto / phone / desktop. */
+body.force-mobile-layout .field-toolbar{top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;left:8px;max-width:none;gap:6px;align-items:flex-end}
+body.force-mobile-layout .field-toolbar .field-btn{min-height:46px;padding:9px 13px;font-size:15px;max-width:190px}
+body.force-mobile-layout .field-status{font-size:12px;padding:7px 9px;max-width:calc(100vw - 32px)}
+body.force-mobile-layout .field-panel{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:auto;max-width:none;max-height:58dvh;overflow-y:auto;padding:14px;border-radius:14px;font-size:15px}
+body.force-mobile-layout .field-panel h2{font-size:19px}
+body.force-mobile-layout .field-panel input{min-height:46px;font-size:16px}
+body.force-mobile-layout .field-actions{gap:7px}
+body.force-mobile-layout .field-actions .field-btn{flex:1 1 130px}
+body.force-mobile-layout .ol-control{padding:1px!important}
+body.force-mobile-layout .ol-control button{min-width:40px;min-height:40px;font-size:18px}
+body.force-desktop-layout .field-toolbar{top:16px;right:16px;left:auto;max-width:min(300px,calc(100vw - 32px));align-items:stretch;gap:10px}
+body.force-desktop-layout .field-toolbar .field-btn{min-height:54px;padding:12px 18px;font-size:17px;max-width:none}
+body.force-desktop-layout .field-status{font-size:14px;padding:10px 14px;max-width:none}
+body.force-desktop-layout .field-panel{left:auto;right:16px;bottom:16px;width:420px;max-width:calc(100vw - 32px);max-height:75vh;padding:18px;font-size:16px}
+body.force-desktop-layout .field-panel h2{font-size:21px}
+body.force-desktop-layout .field-panel input{min-height:48px;font-size:17px}
+
+html,body,#map{width:100%;}
+body.force-mobile-layout,body.force-mobile-layout html,body.force-mobile-layout #map{height:100%;height:100dvh;min-height:100%;overflow:hidden}
+
+/* Keep the selected street active while its information panel is minimized. */
+.field-street-restore{position:fixed;z-index:2050;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);min-height:42px;padding:9px 14px;font-size:14px;border-radius:999px;box-shadow:0 3px 14px #0006;max-width:calc(100vw - 24px)}
+.field-street-restore[hidden]{display:none}
+@media(max-width:699px){.field-street-restore{left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);min-height:40px;font-size:13px;padding:8px 12px}}
+
+@media(max-width:699px){.field-toolbar.field-toolbar-collapsed{gap:0}.field-toolbar.field-toolbar-collapsed .field-btn:not(#field-menu-toggle),.field-toolbar.field-toolbar-collapsed .field-status{display:none}.field-menu-toggle{min-height:42px!important;padding:8px 12px!important;border-radius:999px!important;font-size:14px!important}}
+
+/* Installation confirmation is a standalone control, never part of the collapsible toolbar. */
+.field-install-action{position:fixed;z-index:2200;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:calc(100vw - 24px);min-height:48px;padding:11px 16px;border-radius:999px;box-shadow:0 4px 16px #0007}
+.field-install-action[hidden]{display:none}
+.field-install-action.field-install-done{background:#087f5b}
+@media(max-width:699px){.field-install-action{left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);right:8px;width:calc(100% - 16px);min-height:48px;font-size:15px}}
+
+/* Independent toggle for the installed-plates overview. */
+.field-installed-toggle{position:fixed;z-index:2050;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);min-height:48px;padding:11px 16px;border-radius:999px;box-shadow:0 4px 16px #0007;max-width:calc(100vw - 24px)}
+@media(max-width:699px){.field-installed-toggle{right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);min-height:44px;font-size:14px;padding:9px 12px}}
+
+
+/* In-app help guide */
+.field-help-button{border-color:#f2c94c!important}
+.field-help-content{direction:rtl;text-align:right}
+.field-help-content h2{margin:0 0 12px;color:#102a43;font-size:20px}
+.field-help-content h3{margin:18px 0 6px;padding-bottom:5px;border-bottom:1px solid #d9e2ec;color:#087f5b;font-size:17px}
+.field-help-content p{margin:7px 0;line-height:1.75}
+.field-help-content ul,.field-help-content ol{padding-right:23px;padding-left:0;line-height:1.8}
+.field-help-content li{margin:4px 0}
+.field-help-note{padding:10px 12px;background:#fff8df;border-right:4px solid #e0a800;border-radius:7px}
+.field-help-content .field-actions{margin-top:16px}
+
+
+/* Prominent red warning for the deferred unassociated-points mode. */
+.field-help-warning{margin:12px 0;padding:12px 14px;background:#fff0f0;border:2px solid #c62828;border-right:6px solid #c62828;border-radius:8px;color:#8e1717;line-height:1.8}
+.field-help-warning strong{display:block;color:#b71c1c;font-size:16px}
+.field-help-warning p{margin:6px 0 0;color:#8e1717}

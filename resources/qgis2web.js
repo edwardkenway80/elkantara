@@ -14,6 +14,18 @@ map.getView().fit([635921.889272, 4194460.209533, 637684.530856, 4195315.734728]
 //full zooms only
 map.getView().setProperties({constrainResolution: true});
 
+// Keep OpenLayers dimensions synchronized with responsive browser and orientation changes.
+var mapResizeFrame = 0;
+function refreshMapSize() {
+    if (mapResizeFrame) cancelAnimationFrame(mapResizeFrame);
+    mapResizeFrame = requestAnimationFrame(function() {
+        map.updateSize();
+        mapResizeFrame = 0;
+    });
+}
+window.addEventListener('resize', refreshMapSize, {passive: true});
+window.addEventListener('orientationchange', function() { setTimeout(refreshMapSize, 180); }, {passive: true});
+
 //change cursor
 function pointerOnFeature(evt) {
     if (evt.dragging) {
@@ -26,7 +38,7 @@ function pointerOnFeature(evt) {
     });
     map.getViewport().style.cursor = hasFeature ? "pointer" : "";
 }
-map.on('pointermove', pointerOnFeature);
+if (!window.matchMedia('(pointer: coarse)').matches) map.on('pointermove', pointerOnFeature);
 function styleCursorMove() {
     map.on('pointerdrag', function() {
         map.getViewport().style.cursor = "move";
@@ -533,9 +545,7 @@ map.addControl(bottomAttribution);
 
 var attributionList = document.createElement('li');
 attributionList.innerHTML = `
-	<a href="https://github.com/qgis2web/qgis2web">qgis2web</a> &middot;
-	<a href="https://openlayers.org/">OpenLayers</a> &middot;
-	<a href="https://qgis.org/">QGIS</a>	
+	<a href="https://github.com/edwardkenway80" target="_blank" rel="noopener noreferrer">Developed by Adel Hazreche for El Kantara Municipality</a>
 `;
 var bottomAttributionUl = bottomAttribution.element.querySelector('ul');
 if (bottomAttributionUl) {
