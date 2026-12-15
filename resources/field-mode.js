@@ -165,8 +165,8 @@ map.on('singleclick',function(evt){
 });
 el('field-streets').onclick=showStreetMode;el('field-orphans').onclick=showOrphanMode;
 var pointStyles={
- pending:new ol.style.Style({image:new ol.style.Circle({radius:4,fill:new ol.style.Fill({color:'#d94841'}),stroke:new ol.style.Stroke({color:'#fff',width:1})})}),
- installed:new ol.style.Style({image:new ol.style.Circle({radius:5,fill:new ol.style.Fill({color:'#087f5b'}),stroke:new ol.style.Stroke({color:'#fff',width:1})})})
+ pending:new ol.style.Style({geometry:function(cluster){var fs=visiblePointMembers(cluster);return fs.length?fs[0].getGeometry():null},image:new ol.style.Circle({radius:4,fill:new ol.style.Fill({color:'#d94841'}),stroke:new ol.style.Stroke({color:'#fff',width:1})})}),
+ installed:new ol.style.Style({geometry:function(cluster){var fs=visiblePointMembers(cluster);return fs.length?fs[0].getGeometry():null},image:new ol.style.Circle({radius:5,fill:new ol.style.Fill({color:'#087f5b'}),stroke:new ol.style.Stroke({color:'#fff',width:1})})})
 };
 var clusterStyleCache=new Map(),singleStyleCache=new Map();
 style_Batie_1=function(feature,resolution){
