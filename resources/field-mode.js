@@ -183,11 +183,16 @@ el('field-account').onclick=openLogin;
 if(typeof onSingleClickFeatures==='function')map.un('singleclick',onSingleClickFeatures);
 if(typeof onSingleClickWMS==='function')map.un('singleclick',onSingleClickWMS);
 map.on('singleclick',function(evt){
- var found=null,streetFound=null;map.forEachFeatureAtPixel(evt.pixel,function(feature,layer){
-  if(layer===lyr_Batie_1){var members=visiblePointMembers(feature);if(members.length===1)found=members[0];else if(members.length>1)map.getView().animate({center:evt.coordinate,zoom:Math.min(map.getView().getZoom()+2,22),duration:200});return members.length>0}
+ var found=null,streetFound=null,pointHit=false;
+ var touchDevice=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
+ map.forEachFeatureAtPixel(evt.pixel,function(feature,layer){
+  if(layer===lyr_Batie_1){var members=visiblePointMembers(feature);if(!members.length)return false;pointHit=true;if(members.length===1)found=members[0];else map.getView().animate({center:evt.coordinate,zoom:Math.min(map.getView().getZoom()+1,22),duration:180});return true}
   if(layer===lyr_Rue){streetFound=feature;return true}
- });
- if(found)showBuilding(found);else if(activeMode!=='all'&&activeMode!=='orphans'&&streetLayerReady){var nearest=findNearestStreet(evt.coordinate,35);if(nearest)selectStreet(nearest,evt.coordinate);else notify('لم يُعثر على شارع ضمن 35 مترًا من موضع النقر')}else if(streetFound)selectStreet(streetFound,evt.coordinate);
+ },{hitTolerance:touchDevice?22:12,layerFilter:function(layer){return layer===lyr_Batie_1||layer===lyr_Rue}});
+ if(found)showBuilding(found);
+ else if(pointHit)return;
+ else if(activeMode!=='all'&&activeMode!=='orphans'&&streetLayerReady){var nearest=findNearestStreet(evt.coordinate,35);if(nearest)selectStreet(nearest,evt.coordinate);else notify('لم يُعثر على شارع ضمن 35 مترًا من موضع النقر')}
+ else if(streetFound)selectStreet(streetFound,evt.coordinate);
 });
 el('field-streets').onclick=showStreetMode;el('field-orphans').onclick=showOrphanMode;
 var pointStyles={
