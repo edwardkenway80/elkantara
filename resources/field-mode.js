@@ -12,6 +12,7 @@ var toolbar=document.createElement('section');toolbar.className='field-toolbar';
 '<button class="field-btn primary" id="field-locate">⌖ تحديد موقعي</button>'+
 '<button class="field-btn secondary" id="field-streets">اختيار شارع بالنقر</button>'+
 '<button class="field-btn secondary" id="field-orphans">لوحات غير مرتبطة بشارع</button>'+
+'<button class="field-btn secondary field-help-button" id="field-about" type="button" aria-label="شرح المنصة وطريقة الاستخدام" title="شرح المنصة وطريقة الاستخدام">؟ المساعدة</button>'+
 '<button class="field-btn secondary" id="field-layout">العرض: تلقائي</button>'+
 '<div class="field-status" id="field-progress">جارٍ تحميل نطاق الخريطة…</div>'+
 '<button class="field-btn secondary" id="field-account">تسجيل الدخول</button>';
@@ -39,7 +40,23 @@ el('field-layout').onclick=function(){layoutModeIndex=(layoutModeIndex+1)%layout
 function show(html){panel.innerHTML=html;panel.hidden=false;streetRestore.hidden=true;installAction.hidden=true}
 function close(){panel.hidden=true;installAction.hidden=true;streetRestore.hidden=!(activeMode==='street'&&!!selectedStreetKey)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function notify(msg){var n=document.createElement('div');n.className='field-status';n.textContent=msg;toolbar.appendChild(n);setTimeout(function(){n.remove()},4000)}
+function openHelp(){
+  show('<div class="field-help-content">'+
+   '<h2>؟ دليل استخدام منصة متابعة تركيب لوحات مداخل البنايات</h2>'+
+   '<p>منصة ميدانية لبلدية القنطرة، تتيح متابعة تقدم تركيب لوحات مداخل البنايات على الخريطة، وتسجيل حالة كل لوحة مع الاحتفاظ بهوية العامل الذي نفّذ العملية.</p>'+
+   '<h3>1. تسجيل الدخول</h3><p>اضغط على زر الحساب وسجّل الدخول بالبريد الإلكتروني وكلمة المرور المخصصين لك. لا يوجد تسجيل ذاتي؛ الحسابات ينشئها المدير. يجب تسجيل الدخول بحساب عامل أو مدير لتأكيد التركيب أو إلغائه.</p>'+
+   '<h3>2. اختيار الشارع</h3><p>اضغط «اختيار شارع بالنقر»، ثم انقر قرب الشارع المطلوب على الخريطة. ستظهر نقاط لوحات مداخل البنايات المرتبطة بمعرّف الحي والشارع، إضافة إلى النقاط الواقعة على مسافة 25 مترًا أو أقل من مسار الشارع.</p>'+
+   '<p class="field-help-note">النقاط القريبة مكانيًا تحتاج إلى تحقق بصري من العامل قبل تسجيل تركيبها. ظهور النقطة قرب الشارع لا يغيّر ارتباطها الأصلي ولا يعني وحده أنها تخص ذلك الشارع.</p>'+
+   '<h3>3. تسجيل تركيب لوحة</h3><ol><li>انقر على نقطة اللوحة المطلوبة على الخريطة.</li><li>راجع بيانات اللوحة الظاهرة للتأكد من أنك اخترت المدخل الصحيح.</li><li>اضغط زر «تم تركيب لوحة المدخل» لتسجيل الإنجاز.</li><li>إذا سُجلت الحالة بالخطأ، افتح النقطة نفسها واضغط «إلغاء تأكيد التركيب» لتصحيحها.</li></ol>'+
+   '<p>تُسجّل العملية باسم الحساب الذي نفّذها، مع وقت التحديث. يمكن للعاملين العمل على الخريطة المشتركة نفسها، وتُجمع إنجازاتهم في إحصائيات المشروع.</p>'+
+   '<h3>4. فهم الخريطة والإحصائيات</h3><ul><li><b>تم تركيب … من 6540:</b> إجمالي اللوحات المركّبة في المشروع من جميع العمال، وليس إنجاز الحساب الحالي فقط.</li><li><b>المعروض:</b> عدد النقاط المحمّلة حاليًا على نطاق الخريطة.</li><li><b>الشارع المحدد:</b> عدد اللوحات المركّبة من النقاط المحمّلة والمرتبطة بنطاق الشارع المحدد.</li><li><b>الأرقام المركّبة:</b> يعرض اللوحات التي سُجل تركيبها، ويمكن الضغط مرة أخرى للعودة إلى وضع اختيار الشوارع.</li></ul>'+
+   '<h3>5. أدوات إضافية</h3><ul><li><b>لوحات غير مرتبطة بشارع:</b> لإظهار النقاط التي لا تملك ارتباط شارع صالحًا؛ لا تُهمل هذه النقاط.</li><li><b>تحديد موقعي:</b> لمساعدتك على معرفة موقعك الميداني على الخريطة.</li><li><b>العرض: تلقائي / هاتف / حاسوب:</b> لتغيير تخطيط الواجهة حسب الجهاز.</li><li><b>الأدوات:</b> لإظهار أو إخفاء قائمة الأزرار، خصوصًا على الهاتف.</li></ul>'+
+   '<h3>تنبيهات مهمة</h3><ul><li>لا تؤكد التركيب إلا بعد التحقق ميدانيًا من وجود اللوحة وتركيبها عند المدخل الصحيح.</li><li>لا تغيّر أرقام أو ارتباطات اللوحات الأصلية من خلال هذه المنصة.</li><li>إذا تعذر تحميل الخريطة أو لم تظهر نقطة، حرّك الخريطة أو كبّر مستوى التقريب وانتظر اكتمال التحميل، ثم أبلغ المدير عند استمرار المشكلة.</li><li>سجّل الخروج عند استخدام جهاز مشترك بعد الانتهاء من العمل.</li></ul>'+
+   '<div class="field-actions"><button class="field-btn secondary" id="field-help-close">إغلاق الدليل</button></div></div>');
+  el('field-help-close').onclick=close;
+ }
+ el('field-about').onclick=openHelp;
+ function notify(msg){var n=document.createElement('div');n.className='field-status';n.textContent=msg;toolbar.appendChild(n);setTimeout(function(){n.remove()},4000)}
 function getId(f){var v=f.get('ID_Batie');return v==null?'':String(v)}
 function getKey(f){return String(f.get('__elkantara_key')||'')}
 function pairKey(q,r){if(q==null||r==null)return '';q=String(q).trim();r=String(r).trim();if(!q||!r||q==='0'||r==='0')return '';return q+'|'+r}
