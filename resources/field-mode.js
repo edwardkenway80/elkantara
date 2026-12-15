@@ -4,7 +4,7 @@
 var cfg=window.ELKANTARA_CONFIG||{};
 var sb=null,session=null,profile=null,selected=null,userMarker=null;
 var statuses=new Map(),chunkFeatures=new Map(),pendingChunks=new Set(),wantedChunks=new Set(),featureByKey=new Map();
-var chunkQueue=[],activeChunkLoads=0,maxChunkLoads=2;
+var chunkQueue=[],activeChunkLoads=0,maxChunkLoads=2,selectionEpoch=0;
 var manifest=null,totalDone=null,totalCount=6540,loadTimer=null;
 var validStreetPairs=new Set(),streetByPair=new Map(),streetMetricGeometries=new Map(),streetFeatures=[],selectedSpatialKeys=new Set(),selectedStreetMetricGeometry=null,activeMode='streets',selectedStreetKey=null,selectedStreetName='',streetLayerReady=false,streetLayerFailed=false;
 var toolbar=document.createElement('section');toolbar.className='field-toolbar';toolbar.innerHTML=
@@ -39,13 +39,13 @@ function pairKey(q,r){if(q==null||r==null)return '';q=String(q).trim();r=String(
 function featurePairKey(f){return pairKey(f.get('ID_Quartie'),f.get('ID_Rue'))}
 function isStreetAssociated(f){var k=featurePairKey(f);return !!k&&validStreetPairs.has(k)}
 function visiblePointMembers(cluster){return (cluster.get('features')||[cluster]).filter(function(f){if(activeMode==='all')return true;if(activeMode==='street')return (!!selectedStreetKey&&featurePairKey(f)===selectedStreetKey)||selectedSpatialKeys.has(getKey(f));if(activeMode==='orphans')return !isStreetAssociated(f);return false})}
-function showStreetMode(){activeMode='streets';selectedStreetKey=null;selectedStreetName='';selectedStreetMetricGeometry=null;selectedSpatialKeys.clear();streetRestore.hidden=true;lyr_Batie_1.setVisible(false);lyr_Rue.setVisible(false);lyr_Batie_1.changed();close();if(!streetLayerReady){if(streetLayerFailed){activeMode='all';lyr_Batie_1.setVisible(true);lyr_Batie_1.changed();notify('تعذر تحميل بيانات الشوارع؛ عُرضت جميع اللوحات حفاظاً على البيانات')}else{notify('جارٍ تحميل بيانات الشوارع للاختيار بالنقر')}return}updateProgress();notify('انقر فوق موقع الشارع على الخريطة لاختيار نطاقه')}
-function showOrphanMode(){if(!streetLayerReady){if(streetLayerFailed){activeMode='all';selectedStreetKey=null;lyr_Batie_1.setVisible(true);lyr_Batie_1.changed();close();scheduleViewport();notify('تعذر تحميل بيانات الشوارع؛ عُرضت جميع اللوحات دون استثناء')}else{notify('انتظر اكتمال تحميل بيانات الشوارع');}return}activeMode='orphans';selectedStreetKey=null;selectedStreetName='';selectedStreetMetricGeometry=null;selectedSpatialKeys.clear();streetRestore.hidden=true;lyr_Batie_1.setVisible(true);lyr_Rue.setVisible(false);lyr_Batie_1.changed();close();scheduleViewport();updateProgress();notify('وضع اللوحات غير المرتبطة بشارع؛ حرّك الخريطة لاستعراضها')}
+function showStreetMode(){activeMode='streets';selectionEpoch++;chunkQueue=[];pendingChunks.clear();wantedChunks.clear();chunkFeatures.forEach(function(_fs,id){removeChunk(id)});selectedStreetKey=null;selectedStreetName='';selectedStreetMetricGeometry=null;selectedSpatialKeys.clear();streetRestore.hidden=true;lyr_Batie_1.setVisible(false);lyr_Rue.setVisible(false);lyr_Batie_1.changed();close();if(!streetLayerReady){if(streetLayerFailed){activeMode='all';lyr_Batie_1.setVisible(true);lyr_Batie_1.changed();notify('تعذر تحميل بيانات الشوارع؛ عُرضت جميع اللوحات حفاظاً على البيانات')}else{notify('جارٍ تحميل بيانات الشوارع للاختيار بالنقر')}return}updateProgress();notify('انقر فوق موقع الشارع على الخريطة لاختيار نطاقه')}
+function showOrphanMode(){selectionEpoch++;chunkQueue=[];pendingChunks.clear();chunkFeatures.forEach(function(_fs,id){removeChunk(id)});selectedStreetMetricGeometry=null;if(!streetLayerReady){if(streetLayerFailed){activeMode='all';selectedStreetKey=null;lyr_Batie_1.setVisible(true);lyr_Batie_1.changed();close();scheduleViewport();notify('تعذر تحميل بيانات الشوارع؛ عُرضت جميع اللوحات دون استثناء')}else{notify('انتظر اكتمال تحميل بيانات الشوارع');}return}activeMode='orphans';selectedStreetKey=null;selectedStreetName='';selectedStreetMetricGeometry=null;selectedSpatialKeys.clear();streetRestore.hidden=true;lyr_Batie_1.setVisible(true);lyr_Rue.setVisible(false);lyr_Batie_1.changed();close();scheduleViewport();updateProgress();notify('وضع اللوحات غير المرتبطة بشارع؛ حرّك الخريطة لاستعراضها')}
 function geometryHasCoordinates(g){if(!g||typeof g.getCoordinates!=='function'||typeof g.getClosestPoint!=='function')return false;var c=g.getCoordinates();function hasPair(v){if(!Array.isArray(v))return false;if(v.length>=2&&typeof v[0]==='number'&&typeof v[1]==='number')return Number.isFinite(v[0])&&Number.isFinite(v[1]);return v.some(hasPair)}return hasPair(c)}
 function pointNearSelectedStreet(f){if(!selectedStreetMetricGeometry)return false;var g=f.getGeometry();if(!geometryHasCoordinates(g))return false;var c=g.getCoordinates(),p=selectedStreetMetricGeometry.getClosestPoint(c),ll=ol.proj.transform(c,'EPSG:3857','EPSG:4326'),groundDistance=Math.hypot(c[0]-p[0],c[1]-p[1])*Math.cos(ll[1]*Math.PI/180);return groundDistance<=25}
 function refreshSelectedSpatialKeys(features){(features||Array.from(featureByKey.values())).forEach(function(f){var key=getKey(f);if(key&&pointNearSelectedStreet(f))selectedSpatialKeys.add(key);else selectedSpatialKeys.delete(key)})}
 function findNearestStreet(coord,maxDistance){var ll=ol.proj.transform(coord,'EPSG:3857','EPSG:4326'),cosLat=Math.cos(ll[1]*Math.PI/180),best=null,bestDistance=Infinity;streetMetricGeometries.forEach(function(g,f){var p=g.getClosestPoint(coord),d=Math.hypot(coord[0]-p[0],coord[1]-p[1])*cosLat;if(d<bestDistance){bestDistance=d;best=f}});return best&&bestDistance<=maxDistance?best:null}
-function selectStreet(f,clickCoord){var k=pairKey(f.get('ID_Quartie'),f.get('ID_Rue'));activeMode='street';selectedStreetKey=k;selectedStreetName=String(f.get('Dénominat')||'شارع بدون تسمية');selectedStreetMetricGeometry=streetMetricGeometries.get(f)||null;selectedSpatialKeys.clear();refreshSelectedSpatialKeys();streetRestore.hidden=true;lyr_Rue.setVisible(false);lyr_Batie_1.setVisible(true);lyr_Batie_1.changed();if(clickCoord){var view=map.getView();view.animate({center:clickCoord,zoom:Math.max(view.getZoom()||17,18),duration:220})}updateProgress();var q=f.get('ID_Quartie'),r=f.get('ID_Rue');show('<h2>'+esc(selectedStreetName)+'</h2><p>الحي: '+esc(q==null?'—':q)+' · رقم الشارع: '+esc(r==null?'—':r)+'</p><p>تظهر اللوحات المرتبطة بمعرف الشارع، إضافة إلى كل لوحة تبعد عنه 25 مترًا أو أقل. اللوحات القريبة مكانيًا تُعرض للعامل ليتحقق منها بنظره؛ لا نغيّر ارتباطاتها الأصلية.</p><div class="field-actions"><button class="field-btn secondary" id="field-back-streets">اختيار شارع آخر</button><button class="field-btn secondary" id="field-close">تصغير</button></div>');el('field-back-streets').onclick=showStreetMode;el('field-close').onclick=close;}
+function selectStreet(f,clickCoord){var k=pairKey(f.get('ID_Quartie'),f.get('ID_Rue'));activeMode='street';selectedStreetKey=k;selectedStreetName=String(f.get('Dénominat')||'شارع بدون تسمية');selectedStreetMetricGeometry=streetMetricGeometries.get(f)||null;selectionEpoch++;chunkQueue=[];pendingChunks.clear();chunkFeatures.forEach(function(_fs,id){jsonSource_Batie_1.removeFeatures(_fs)});chunkFeatures.clear();featureByKey.clear();statuses.clear();selectedSpatialKeys.clear();streetRestore.hidden=true;lyr_Rue.setVisible(false);lyr_Batie_1.setVisible(true);lyr_Batie_1.changed();if(clickCoord){var view=map.getView();view.animate({center:clickCoord,zoom:Math.max(view.getZoom()||17,18),duration:220})}syncViewport();updateProgress();var q=f.get('ID_Quartie'),r=f.get('ID_Rue');show('<h2>'+esc(selectedStreetName)+'</h2><p>الحي: '+esc(q==null?'—':q)+' · رقم الشارع: '+esc(r==null?'—':r)+'</p><p>تظهر اللوحات المرتبطة بمعرف الشارع، إضافة إلى كل لوحة تبعد عنه 25 مترًا أو أقل. اللوحات القريبة مكانيًا تُعرض للعامل ليتحقق منها بنظره؛ لا نغيّر ارتباطاتها الأصلية.</p><div class="field-actions"><button class="field-btn secondary" id="field-back-streets">اختيار شارع آخر</button><button class="field-btn secondary" id="field-close">تصغير</button></div>');el('field-back-streets').onclick=showStreetMode;el('field-close').onclick=close;}
 function loadStreetLayer(){fetch('resources/streets/Rue.geojson').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(data){var features=new ol.format.GeoJSON().readFeatures(data,{dataProjection:'EPSG:4326',featureProjection:'EPSG:3857'});features.forEach(function(f){var k=pairKey(f.get('ID_Quartie'),f.get('ID_Rue')),g=f.getGeometry();if(geometryHasCoordinates(g)){streetFeatures.push(f);streetMetricGeometries.set(f,g.clone());if(k){validStreetPairs.add(k);streetByPair.set(k,f)}}});streetLayerReady=true;lyr_Rue.setVisible(false);lyr_Batie_1.setVisible(activeMode!=='streets');lyr_Batie_1.changed();notify('جاهز: '+streetFeatures.length+' مقطع شارع للاختيار بالنقر');}).catch(function(err){console.error('Street data load failed',err);streetLayerFailed=true;activeMode='all';lyr_Batie_1.setVisible(true);lyr_Rue.setVisible(false);lyr_Batie_1.changed();notify('تعذر تحميل بيانات الشوارع؛ عُرضت جميع اللوحات دون تصنيف أو إخفاء')})}
 function loadedCount(){var n=0;chunkFeatures.forEach(function(a){n+=a.length});return n}
 function updateProgress(){
@@ -78,22 +78,26 @@ function removeChunk(id){
 }
 function processChunkQueue(){
  while(activeChunkLoads<maxChunkLoads&&chunkQueue.length){
-  let chunk=chunkQueue.shift();
-  if(!wantedChunks.has(chunk.id)){pendingChunks.delete(chunk.id);continue}
+  let chunk=chunkQueue.shift(),pendingKey=chunk.epoch+':'+chunk.id;
+  if(chunk.epoch!==selectionEpoch||!wantedChunks.has(chunk.id)){pendingChunks.delete(pendingKey);continue}
   activeChunkLoads++;
   fetch(chunk.path).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(data){
    var features=new ol.format.GeoJSON().readFeatures(data,{dataProjection:'EPSG:4326',featureProjection:'EPSG:3857'});
-   if(!wantedChunks.has(chunk.id))return;
-   features.forEach(function(f){var key=String(f.get('__elkantara_key')||'');f.set('__elkantara_key',key);featureByKey.set(key,f)});if(activeMode==='street')refreshSelectedSpatialKeys(features);
+   if(chunk.epoch!==selectionEpoch||!wantedChunks.has(chunk.id))return;
+   if(activeMode==='street')features=features.filter(function(f){return featurePairKey(f)===selectedStreetKey||pointNearSelectedStreet(f)});
+   else if(activeMode==='orphans')features=features.filter(function(f){return !isStreetAssociated(f)});
+   features.forEach(function(f){var key=String(f.get('__elkantara_key')||'');f.set('__elkantara_key',key);featureByKey.set(key,f)});
+   if(activeMode==='street')refreshSelectedSpatialKeys(features);
    jsonSource_Batie_1.addFeatures(features);chunkFeatures.set(chunk.id,features);updateProgress();
    return sb?loadChunkStatuses(features):null;
   }).catch(function(err){console.error('Chunk load failed:',chunk.path,err);notify('تعذر تحميل جزء من الخريطة')})
-   .finally(function(){pendingChunks.delete(chunk.id);activeChunkLoads--;processChunkQueue()});
+   .finally(function(){pendingChunks.delete(pendingKey);activeChunkLoads--;processChunkQueue()});
  }
 }
 function loadChunk(chunk){
- if(pendingChunks.has(chunk.id)||chunkFeatures.has(chunk.id))return;
- pendingChunks.add(chunk.id);chunkQueue.push(chunk);processChunkQueue();
+ var pendingKey=selectionEpoch+':'+chunk.id;
+ if(pendingChunks.has(pendingKey)||chunkFeatures.has(chunk.id))return;
+ pendingChunks.add(pendingKey);chunkQueue.push(Object.assign({},chunk,{epoch:selectionEpoch}));processChunkQueue();
 }
 function loadChunkStatuses(features){
  if(!sb||!features.length)return Promise.resolve();
@@ -107,7 +111,17 @@ function loadChunkStatuses(features){
  return Promise.all(jobs).then(function(){applyStatus(keys)});
 }
 function syncViewport(){
- var box=viewportBbox();if(!box||!manifest)return;
+ if(!manifest)return;
+ var box;
+ if(activeMode==='streets'){
+  wantedChunks=new Set();chunkQueue=[];
+  chunkFeatures.forEach(function(_fs,id){removeChunk(id)});
+  updateProgress();return;
+ }
+ if(activeMode==='street'&&selectedStreetMetricGeometry){
+  var extent=selectedStreetMetricGeometry.getExtent(),pad=30;
+  box=ol.proj.transformExtent([extent[0]-pad,extent[1]-pad,extent[2]+pad,extent[3]+pad],'EPSG:3857','EPSG:4326');
+ }else{box=viewportBbox();if(!box)return;}
  wantedChunks=new Set(manifest.chunks.filter(function(c){return bboxIntersects(c.bbox,box)}).map(function(c){return c.id}));
  chunkFeatures.forEach(function(_f,id){if(!wantedChunks.has(id))removeChunk(id)});
  manifest.chunks.forEach(function(c){if(wantedChunks.has(c.id))loadChunk(c)});
