@@ -1,0 +1,25 @@
+/* Landing hero background illustration */
+.hero{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:linear-gradient(115deg,rgba(247,249,246,.94),rgba(241,245,240,.88));
+}
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background-image:url("https://wsrv.nl/?url=https://i.pinimg.com/originals/10/d0/ea/10d0eac98dc2534d6decf5d754ac4206.png&w=1000&output=jpg&q=85&mod=0.97&con=1.0&sat=0.98");
+  background-size:cover;
+  background-position:center 48%;
+  opacity:.20;
+  pointer-events:none;
+}
+.hero-grid{position:relative;z-index:1}
+@media(max-width:760px){
+  .hero::before{background-position:center;opacity:.14}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero::before{transition:none}
+}
