@@ -29,22 +29,13 @@ var style_Batie_1 = function(feature, resolution){
 		labelText = size.toString();
 		var radius = 6 + Math.log(size) * 3;
 		var maxClusterSize = 80;
-		var relativeSize = Math.min(size / maxClusterSize, 1);
-		var redComponent, greenComponent, blueComponent = 0;
-		if (relativeSize < 0.5) {
-			redComponent = Math.floor(210 * (relativeSize / 0.5));
-			greenComponent = 210;
-		} else {
-			redComponent = 210;
-			greenComponent = Math.floor(210 * (1 - (relativeSize - 0.5) / 0.5));
-		}
-		var color = `rgba(${redComponent}, ${greenComponent}, ${blueComponent}, 0.75)`;
+		var color = '#ffffff';
 		return [
 			new ol.style.Style({
 				image: new ol.style.Circle({
 					radius: radius + 4,
 					fill: new ol.style.Fill({
-						color: `rgba(${redComponent}, ${greenComponent}, ${blueComponent}, 0.3)`
+						color: 'rgba(255,255,255,0.35)'
 					})
 				})
 			}),
@@ -53,7 +44,8 @@ var style_Batie_1 = function(feature, resolution){
 					radius: radius,
 					fill: new ol.style.Fill({
 						color: color
-					})
+					}),
+                    stroke: new ol.style.Stroke({color: '#ffffff', width: 2})
 				}),
 				text: new ol.style.Text({
 					font: labelFont,
