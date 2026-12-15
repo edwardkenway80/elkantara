@@ -205,7 +205,7 @@ map.on('singleclick',function(evt){
 el('field-streets').onclick=showStreetMode;el('field-orphans').onclick=showOrphanMode;installedToggle.onclick=showInstalledMode;
 var pointStyles={
  pending:new ol.style.Style({geometry:function(cluster){var fs=visiblePointMembers(cluster);return fs.length?fs[0].getGeometry():null},image:new ol.style.Circle({radius:4,fill:new ol.style.Fill({color:'#d94841'}),stroke:new ol.style.Stroke({color:'#fff',width:1})})}),
- installed:new ol.style.Style({geometry:function(cluster){var fs=visiblePointMembers(cluster);return fs.length?fs[0].getGeometry():null},image:new ol.style.Circle({radius:5,fill:new ol.style.Fill({color:'#087f5b'}),stroke:new ol.style.Stroke({color:'#fff',width:1})})})
+ installed:new ol.style.Style({geometry:function(cluster){var fs=visiblePointMembers(cluster);return fs.length?fs[0].getGeometry():null},image:new ol.style.Circle({radius:5,fill:new ol.style.Fill({color:'#009DFF'}),stroke:new ol.style.Stroke({color:'#FFD400',width:2.5})})})
 };
 var clusterStyleCache=new Map(),singleStyleCache=new Map();
 style_Batie_1=function(feature,resolution){
@@ -214,14 +214,14 @@ style_Batie_1=function(feature,resolution){
   var bucket=count,cached=clusterStyleCache.get(bucket);
   if(cached)return cached;
   var radius=7+Math.min(8,Math.log(count)*2);
-  cached=new ol.style.Style({geometry:function(cluster){var fs=visiblePointMembers(cluster),x=0,y=0;if(!fs.length)return null;fs.forEach(function(f){var c=f.getGeometry().getCoordinates();x+=c[0];y+=c[1]});return new ol.geom.Point([x/fs.length,y/fs.length])},image:new ol.style.Circle({radius:radius,fill:new ol.style.Fill({color:'rgba(24,75,110,.82)'}),stroke:new ol.style.Stroke({color:'#fff',width:1.5})}),text:new ol.style.Text({text:String(count),font:'bold 11px sans-serif',fill:new ol.style.Fill({color:'#fff'})})});
+  cached=new ol.style.Style({geometry:function(cluster){var fs=visiblePointMembers(cluster),x=0,y=0;if(!fs.length)return null;fs.forEach(function(f){var c=f.getGeometry().getCoordinates();x+=c[0];y+=c[1]});return new ol.geom.Point([x/fs.length,y/fs.length])},image:new ol.style.Circle({radius:radius,fill:new ol.style.Fill({color:activeMode==='installed'?'rgba(0,157,255,.92)':'rgba(24,75,110,.82)'}),stroke:new ol.style.Stroke({color:activeMode==='installed'?'#FFD400':'#fff',width:activeMode==='installed'?2.5:1.5})}),text:new ol.style.Text({text:String(count),font:'bold 11px sans-serif',fill:new ol.style.Fill({color:'#fff'})})});
   clusterStyleCache.set(bucket,cached);return cached;
  }
  var f=members[0],done=!!(statuses.get(getKey(f))&&statuses.get(getKey(f)).installed);
  if(resolution>0.65)return pointStyles[done?'installed':'pending'];
  var key=getKey(f),cacheKey=key+(done?'|done':'|pending'),cachedSingle=singleStyleCache.get(cacheKey);
  if(cachedSingle)return cachedSingle;
- cachedSingle=new ol.style.Style({geometry:function(cluster){var fs=visiblePointMembers(cluster);return fs.length?fs[0].getGeometry():null},image:new ol.style.Circle({radius:done?6:5,fill:new ol.style.Fill({color:done?'#087f5b':'#d94841'}),stroke:new ol.style.Stroke({color:'#fff',width:1})}),text:new ol.style.Text({text:getId(f),font:'bold 10px sans-serif',offsetY:-12,fill:new ol.style.Fill({color:'#14202b'}),stroke:new ol.style.Stroke({color:'#fff',width:2})})});
+ cachedSingle=new ol.style.Style({geometry:function(cluster){var fs=visiblePointMembers(cluster);return fs.length?fs[0].getGeometry():null},image:new ol.style.Circle({radius:done?6:5,fill:new ol.style.Fill({color:done?'#009DFF':'#d94841'}),stroke:new ol.style.Stroke({color:done?'#FFD400':'#fff',width:done?2.5:1})}),text:new ol.style.Text({text:getId(f),font:'bold 10px sans-serif',offsetY:-12,fill:new ol.style.Fill({color:'#14202b'}),stroke:new ol.style.Stroke({color:'#fff',width:2})})});
  singleStyleCache.set(cacheKey,cachedSingle);return cachedSingle;
 };
 lyr_Batie_1.setStyle(style_Batie_1);lyr_Batie_1.setVisible(false);lyr_Rue.setVisible(false);map.on('moveend',scheduleViewport);map.on('change:size',scheduleViewport);
