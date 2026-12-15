@@ -45,7 +45,7 @@ function loadedCount(){var n=0;chunkFeatures.forEach(function(a){n+=a.length});r
 function updateProgress(){
  var localDone=Array.from(statuses.values()).filter(function(x){return x.installed}).length;
  var label='تم تركيب '+(totalDone===null?localDone:totalDone)+' من '+totalCount+' لوحة مدخل · المعروض '+loadedCount();
- if(activeMode==='street'&&selectedStreetKey){var n=0,d=0;chunkFeatures.forEach(function(fs){fs.forEach(function(f){if((!!selectedStreetKey&&featurePairKey(f)===selectedStreetKey)||selectedSpatialKeys.has(getKey(f))){n++;var st=statuses.get(getKey(f));if(st&&st.installed)d++}})});label+=' · الشارع المحدد: '+d+'/'+n+' من النقاط المحمّلة'}
+ if(activeMode==='street'&&selectedStreetMetricGeometry){var n=0,d=0;chunkFeatures.forEach(function(fs){fs.forEach(function(f){if((!!selectedStreetKey&&featurePairKey(f)===selectedStreetKey)||selectedSpatialKeys.has(getKey(f))){n++;var st=statuses.get(getKey(f));if(st&&st.installed)d++}})});label+=' · الشارع المحدد: '+d+'/'+n+' من النقاط المحمّلة'}
  if(activeMode==='orphans'){var orphanCount=0;chunkFeatures.forEach(function(fs){fs.forEach(function(f){if(!isStreetAssociated(f))orphanCount++})});label+=' · غير المرتبطة المحمّلة: '+orphanCount}
  el('field-progress').textContent=label;
 }
