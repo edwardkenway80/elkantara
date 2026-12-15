@@ -93,3 +93,80 @@ h1 span{color:var(--green-700)}
 @media(max-width:850px){.hero-grid{grid-template-columns:1fr;gap:42px}.hero-content{max-width:690px}.visual-wrap{width:min(100%,650px);margin:auto}.security{grid-template-columns:1fr;gap:28px}.security-panel{min-height:220px}}
 @media(max-width:600px){.container{width:calc(100% - 30px)}.site-header{height:70px}.nav{gap:10px}.brand{gap:8px}.brand-mark{width:39px;height:39px}.brand-copy strong{font-size:14px}.nav-links{display:none}.nav-cta{padding:9px 12px;font-size:11px}.hero{padding:49px 0 58px}.location-line{font-size:9px}.eyebrow{margin-top:18px}h1{font-size:34px}.hero-copy{font-size:13px}.hero-actions{align-items:stretch}.hero-actions a{flex:1;text-align:center;padding-inline:10px;font-size:11px}.visual-wrap{padding-inline:0;width:100%}.map-card-head{height:46px}.map-legend{gap:13px}.visual-caption{right:12px}.section{padding:57px 0}.feature-grid,.steps{grid-template-columns:1fr}.feature{min-height:0}.security-panel{padding:24px}.security-panel h3{font-size:22px}.final-cta{padding:32px 16px}.final-cta h2{font-size:22px}.footer-row{flex-direction:column;text-align:center}.footer-row div{align-items:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+
+/* Mobile-first refinements: prevent horizontal overflow and keep touch targets usable. */
+html,body{max-width:100%;overflow-x:clip}
+img,svg{max-width:100%}
+.container,.nav,.hero-grid,.hero-content,.visual-wrap,.security-content{min-width:0}
+h1,h2,h3,p,a,span{overflow-wrap:break-word}
+@media(max-width:760px){
+ .nav-links{display:none}
+ .hero-grid{grid-template-columns:minmax(0,1fr);gap:34px}
+ .hero-content{width:100%}
+ .visual-wrap{width:min(100%,620px);margin-inline:auto}
+ .security{grid-template-columns:minmax(0,1fr);gap:28px}
+ .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .step{padding:18px}
+}
+@media(max-width:520px){
+ .container{width:calc(100% - 28px)}
+ .site-header{height:68px}
+ .nav{gap:8px}
+ .brand{gap:8px;min-width:0}
+ .brand-mark{width:36px;height:36px;flex:0 0 36px}
+ .brand-copy strong{font-size:13px;white-space:nowrap}
+ .brand-copy small{font-size:10px}
+ .nav-cta{flex:0 0 auto;padding:8px 10px;font-size:10px;white-space:nowrap}
+ .hero{padding:38px 0 48px}
+ .location-line{font-size:9px;line-height:1.8;gap:5px}
+ .eyebrow{font-size:11px;margin-top:16px}
+ h1{font-size:clamp(29px,8vw,36px);line-height:1.48}
+ .hero-copy{font-size:13px;line-height:1.95}
+ .hero-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+ .hero-actions a{width:100%;min-height:46px;padding:11px 14px;font-size:12px}
+ .hero-note{font-size:10px;line-height:1.8}
+ .visual-wrap{padding:0 0 27px}
+ .map-card{border-radius:9px}
+ .map-card-head{height:auto;min-height:45px;padding:9px 11px;gap:8px}
+ .map-card-title{font-size:10px}
+ .map-status{font-size:9px;white-space:nowrap}
+ .map-legend{flex-wrap:wrap;gap:7px 14px;padding:9px 11px;font-size:9px}
+ .visual-caption{right:9px;bottom:0;padding:7px 10px;gap:7px}
+ .caption-symbol{width:26px;height:26px;font-size:16px}
+ .visual-caption strong{font-size:10px}
+ .visual-caption small{font-size:9px}
+ .section{padding:48px 0}
+ .section-head{margin-bottom:25px}
+ .section h2{font-size:clamp(21px,6vw,27px);line-height:1.5}
+ .section-head p{font-size:12px}
+ .feature-grid,.steps{grid-template-columns:minmax(0,1fr);gap:11px}
+ .feature{padding:17px;min-height:0}
+ .feature-icon{width:34px;height:34px;margin-bottom:9px}
+ .feature h3,.step h3{font-size:13px}
+ .feature p,.step p{font-size:11px}
+ .step{padding:17px}
+ .security-panel{min-height:210px;padding:22px}
+ .security-panel h3{font-size:21px}
+ .security-panel p{font-size:12px}
+ .security-list{gap:13px}
+ .security-item{gap:9px}
+ .security-item strong{font-size:12px}
+ .security-item span{font-size:10px}
+ .final-cta{padding:27px 14px}
+ .final-cta h2{font-size:21px}
+ .final-cta p{font-size:11px}
+ .final-cta .primary-btn{width:100%;min-height:45px;font-size:11px}
+ .footer-row{gap:10px}
+ .footer-row span{font-size:9px}
+}
+@media(max-width:360px){
+ .container{width:calc(100% - 22px)}
+ .brand-copy strong{font-size:12px}
+ .nav-cta{font-size:9px;padding:8px}
+ h1{font-size:28px}
+ .map-status{font-size:8px}
+ .map-legend{gap:6px 10px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
