@@ -66,3 +66,15 @@ body.force-mobile-layout,body.force-mobile-layout html,body.force-mobile-layout 
 /* Independent toggle for the installed-plates overview. */
 .field-installed-toggle{position:fixed;z-index:2050;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);min-height:48px;padding:11px 16px;border-radius:999px;box-shadow:0 4px 16px #0007;max-width:calc(100vw - 24px)}
 @media(max-width:699px){.field-installed-toggle{right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);min-height:44px;font-size:14px;padding:9px 12px}}
+
+
+/* In-app help guide */
+.field-help-button{border-color:#f2c94c!important}
+.field-help-content{direction:rtl;text-align:right}
+.field-help-content h2{margin:0 0 12px;color:#102a43;font-size:20px}
+.field-help-content h3{margin:18px 0 6px;padding-bottom:5px;border-bottom:1px solid #d9e2ec;color:#087f5b;font-size:17px}
+.field-help-content p{margin:7px 0;line-height:1.75}
+.field-help-content ul,.field-help-content ol{padding-right:23px;padding-left:0;line-height:1.8}
+.field-help-content li{margin:4px 0}
+.field-help-note{padding:10px 12px;background:#fff8df;border-right:4px solid #e0a800;border-radius:7px}
+.field-help-content .field-actions{margin-top:16px}
