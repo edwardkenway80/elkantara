@@ -18,6 +18,7 @@ var toolbar=document.createElement('section');toolbar.className='field-toolbar';
 document.body.appendChild(toolbar);
 var panel=document.createElement('section');panel.className='field-panel';panel.hidden=true;panel.id='field-panel';document.body.appendChild(panel);
 var streetRestore=document.createElement('button');streetRestore.type='button';streetRestore.className='field-btn secondary field-street-restore';streetRestore.textContent='عرض الشارع المحدد';streetRestore.hidden=true;document.body.appendChild(streetRestore);
+var installAction=document.createElement('button');installAction.type='button';installAction.className='field-btn primary field-install-action';installAction.hidden=true;document.body.appendChild(installAction);
 streetRestore.onclick=function(){panel.hidden=false;streetRestore.hidden=true};
 function el(id){return document.getElementById(id)}
 var toolbarCollapsed=!!(window.matchMedia&&window.matchMedia('(max-width:699px)').matches);
@@ -34,8 +35,8 @@ function applyLayoutMode(){
  setTimeout(function(){map.updateSize();scheduleViewport()},80);
 }
 el('field-layout').onclick=function(){layoutModeIndex=(layoutModeIndex+1)%layoutModes.length;applyLayoutMode()};
-function show(html){panel.innerHTML=html;panel.hidden=false;streetRestore.hidden=true}
-function close(){panel.hidden=true;streetRestore.hidden=!(activeMode==='street'&&!!selectedStreetKey)}
+function show(html){panel.innerHTML=html;panel.hidden=false;streetRestore.hidden=true;installAction.hidden=true}
+function close(){panel.hidden=true;installAction.hidden=true;streetRestore.hidden=!(activeMode==='street'&&!!selectedStreetKey)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function notify(msg){var n=document.createElement('div');n.className='field-status';n.textContent=msg;toolbar.appendChild(n);setTimeout(function(){n.remove()},4000)}
 function getId(f){var v=f.get('ID_Batie');return v==null?'':String(v)}
@@ -156,8 +157,8 @@ function showBuilding(f){
  '<p>المعرف الداخلي: <span dir="ltr">'+esc(key)+'</span></p>'+
  '<p>الحالة: <strong class="'+(done?'field-done':'')+'">'+(done?'تم تركيب لوحة المدخل':'لم تُركّب لوحة المدخل بعد')+'</strong></p>'+
  (s&&s.installed_at?'<p class="field-muted">آخر تحديث: '+esc(new Date(s.installed_at).toLocaleString())+'</p>':'')+
- (canWrite?'<div class="field-actions"><button class="field-btn primary" id="field-toggle">'+(done?'إلغاء تأكيد التركيب':'✓ تم تركيب لوحة المدخل')+'</button><button class="field-btn secondary" id="field-close">إغلاق</button></div>':'<p class="field-muted">تسجيل الإنجاز متاح للمقاولين والمدير بعد تسجيل الدخول.</p><button class="field-btn secondary" id="field-close">إغلاق</button>'));
- var toggle=el('field-toggle');if(toggle)toggle.onclick=function(){setStatus(f,!done)};
+ (canWrite?'<p class="field-muted">زر تأكيد التركيب مستقل عن قائمة الأدوات.</p>':'<p class="field-muted">تسجيل الإنجاز متاح للمقاولين والمدير بعد تسجيل الدخول.</p>')+'<button class="field-btn secondary" id="field-close">إغلاق</button>');
+ if(canWrite){installAction.textContent=done?'إلغاء تأكيد التركيب':'✓ تم تركيب لوحة المدخل';installAction.classList.toggle('field-install-done',done);installAction.onclick=function(){setStatus(f,!done)};installAction.hidden=false;}
  el('field-close').onclick=close;
 }
 function openLogin(){
