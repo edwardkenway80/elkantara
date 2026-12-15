@@ -8,6 +8,7 @@ var chunkQueue=[],activeChunkLoads=0,maxChunkLoads=2,selectionEpoch=0;
 var manifest=null,totalDone=null,totalCount=6540,loadTimer=null;
 var validStreetPairs=new Set(),streetByPair=new Map(),streetMetricGeometries=new Map(),streetFeatures=[],selectedSpatialKeys=new Set(),selectedStreetMetricGeometry=null,activeMode='streets',selectedStreetKey=null,selectedStreetName='',streetLayerReady=false,streetLayerFailed=false;
 var toolbar=document.createElement('section');toolbar.className='field-toolbar';toolbar.innerHTML=
+'<button class="field-btn secondary field-menu-toggle" id="field-menu-toggle" type="button">☰ الأدوات</button>'+
 '<button class="field-btn primary" id="field-locate">⌖ تحديد موقعي</button>'+
 '<button class="field-btn secondary" id="field-streets">اختيار شارع بالنقر</button>'+
 '<button class="field-btn secondary" id="field-orphans">لوحات غير مرتبطة بشارع</button>'+
@@ -19,6 +20,10 @@ var panel=document.createElement('section');panel.className='field-panel';panel.
 var streetRestore=document.createElement('button');streetRestore.type='button';streetRestore.className='field-btn secondary field-street-restore';streetRestore.textContent='عرض الشارع المحدد';streetRestore.hidden=true;document.body.appendChild(streetRestore);
 streetRestore.onclick=function(){panel.hidden=false;streetRestore.hidden=true};
 function el(id){return document.getElementById(id)}
+var toolbarCollapsed=!!(window.matchMedia&&window.matchMedia('(max-width:699px)').matches);
+function setToolbarCollapsed(value){toolbarCollapsed=!!value;toolbar.classList.toggle('field-toolbar-collapsed',toolbarCollapsed);el('field-menu-toggle').textContent=toolbarCollapsed?'☰ الأدوات':'إخفاء الأدوات'}
+el('field-menu-toggle').onclick=function(){setToolbarCollapsed(!toolbarCollapsed)};
+setToolbarCollapsed(toolbarCollapsed);
 var layoutModes=['auto','mobile','desktop'],layoutModeIndex=0;
 function applyLayoutMode(){
  var mode=layoutModes[layoutModeIndex];
