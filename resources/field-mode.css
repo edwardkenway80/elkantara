@@ -56,3 +56,9 @@ body.force-mobile-layout,body.force-mobile-layout html,body.force-mobile-layout 
 @media(max-width:699px){.field-street-restore{left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);min-height:40px;font-size:13px;padding:8px 12px}}
 
 @media(max-width:699px){.field-toolbar.field-toolbar-collapsed{gap:0}.field-toolbar.field-toolbar-collapsed .field-btn:not(#field-menu-toggle),.field-toolbar.field-toolbar-collapsed .field-status{display:none}.field-menu-toggle{min-height:42px!important;padding:8px 12px!important;border-radius:999px!important;font-size:14px!important}}
+
+/* Installation confirmation is a standalone control, never part of the collapsible toolbar. */
+.field-install-action{position:fixed;z-index:2200;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:calc(100vw - 24px);min-height:48px;padding:11px 16px;border-radius:999px;box-shadow:0 4px 16px #0007}
+.field-install-action[hidden]{display:none}
+.field-install-action.field-install-done{background:#087f5b}
+@media(max-width:699px){.field-install-action{left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);right:8px;width:calc(100% - 16px);min-height:48px;font-size:15px}}
