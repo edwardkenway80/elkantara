@@ -84,3 +84,16 @@ body.force-mobile-layout,body.force-mobile-layout html,body.force-mobile-layout 
 .field-help-warning{margin:12px 0;padding:12px 14px;background:#fff0f0;border:2px solid #c62828;border-right:6px solid #c62828;border-radius:8px;color:#8e1717;line-height:1.8}
 .field-help-warning strong{display:block;color:#b71c1c;font-size:16px}
 .field-help-warning p{margin:6px 0 0;color:#8e1717}
+
+
+/* Slim institutional identity ticker */
+.institutional-ticker{position:fixed;z-index:2300;top:0;right:0;left:0;height:34px;display:flex;align-items:center;overflow:hidden;background:#102a43;color:#fff;border-bottom:2px solid #087f5b;direction:rtl;font-family:Arial,sans-serif}
+.institutional-ticker__track{display:flex;width:max-content;white-space:nowrap;will-change:transform;animation:institutional-ticker-scroll 34s linear infinite}
+.institutional-ticker__track span{display:block;padding:0 24px;font-size:13px;font-weight:700;line-height:32px}
+.institutional-ticker:hover .institutional-ticker__track,.institutional-ticker:focus-within .institutional-ticker__track{animation-play-state:paused}
+@keyframes institutional-ticker-scroll{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
+.field-toolbar{top:46px}
+@media(max-width:699px){.field-toolbar{top:calc(env(safe-area-inset-top,0px) + 42px)}}
+body.force-mobile-layout .field-toolbar{top:calc(env(safe-area-inset-top,0px) + 42px)}
+body.force-desktop-layout .field-toolbar{top:46px}
+@media(prefers-reduced-motion:reduce){.institutional-ticker__track{animation:none;width:100%;justify-content:center;white-space:normal}.institutional-ticker__track span{overflow:hidden;text-overflow:ellipsis;text-align:center;padding:0 8px}}
